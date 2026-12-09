@@ -1,0 +1,86 @@
+"""Build the Net Liquidity dashboard page.
+
+    python3 build.py            # fetch FRED, write dist/index.html and dist/data.json
+
+Net liquidity = Fed total assets (WALCL) - Treasury General Account (WTREGEN)
+                - overnight reverse repos with others (WLRRAL - WLRRAFOIAL).
+All three are H.4.1 Wednesday levels. They are forward-filled onto business days so
+that the moving averages (100/150/200) are counted in trading days. The regime logic
+itself lives in template.html (JavaScript), so the page can switch smoother.
+
+No API key is needed: the series come from FRED's public CSV endpoint.
+"""
+import io
+import json
+import os
+import sys
+import urllib.request
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+START = "2015-06-01"          # enough history for a 200-day average by 2017
+URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}&cosd=" + START
+
+WEEKLY = {                    # H.4.1 Wednesday levels, $ million
+    "assets": "WALCL", "tga": "WTREGEN", "rrp_all": "WLRRAL", "rrp_foreign": "WLRRAFOIAL",
+    "treasuries": "TREAST", "mbs": "WSHOMCB", "bills": "WSHOBL", "reserves": "WRESBAL",
+    "currency": "WCURCIR",
+}
+DAILY = {"spx": "SP500", "btc": "CBBTCUSD", "ff_upper": "DFEDTARU", "y10": "DGS10",
+         "y2": "DGS2", "sofr": "SOFR", "iorb": "IORB"}
+
+
+def fred(series):
+    cache = os.path.join(HERE, ".cache", series + ".csv")
+    if "--cached" in sys.argv and os.path.exists(cache):
+        raw = open(cache).read()
+    else:
+        req = urllib.request.Request(URL.format(series), headers={"User-Agent": "liquidity-dashboard"})
+        raw = urllib.request.urlopen(req, timeout=90).read().decode()
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        open(cache, "w").write(raw)
+    d = pd.read_csv(io.StringIO(raw), na_values=".")
+    d.columns = ["d", "v"]
+    return pd.Series(d.v.astype(float).values, index=pd.to_datetime(d.d)).dropna()
+
+
+def main():
+    w = pd.DataFrame({k: fred(v) for k, v in WEEKLY.items()}).dropna(subset=["assets", "tga", "rrp_all"]) / 1e6  # $tn
+    w["rrp"] = w.rrp_all - w.rrp_foreign.fillna(0)
+    w["sec"] = w.treasuries + w.mbs                 # securities held outright (Treasuries + MBS)
+    w["other"] = w.assets - w.sec                   # lending, repo, swaps, agency debt, premiums, other
+    w["nl"] = w.assets - w.tga - w.rrp
+
+    days = pd.bdate_range(w.index[0], w.index[-1])
+    dly = pd.DataFrame({k: fred(v) for k, v in DAILY.items()})
+    dly = dly.reindex(dly.index.union(days)).ffill().reindex(days)
+
+    def arr(s, nd):
+        return [None if (isinstance(x, float) and np.isnan(x)) else round(float(x), nd) for x in s]
+
+    data = {
+        "built": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "asof": w.index[-1].strftime("%Y-%m-%d"),
+        "weeks": [d.strftime("%Y-%m-%d") for d in w.index],
+        "w": {k: arr(w[k], 4) for k in ["assets", "tga", "rrp", "rrp_foreign", "sec", "other", "nl",
+                                         "treasuries", "mbs", "bills", "reserves", "currency"]},
+        "day0": days[0].strftime("%Y-%m-%d"),
+        "days": [d.strftime("%Y-%m-%d") for d in days],
+        "d": {"spx": arr(dly.spx, 2), "btc": arr(dly.btc, 0), "ff": arr(dly.ff_upper, 2), "y10": arr(dly.y10, 2),
+              "y2": arr(dly.y2, 2), "sofr": arr(dly.sofr, 2), "iorb": arr(dly.iorb, 2)},
+    }
+    os.makedirs(os.path.join(HERE, "dist"), exist_ok=True)
+    blob = json.dumps(data, separators=(",", ":"))
+    open(os.path.join(HERE, "dist", "data.json"), "w").write(blob)
+    html = open(os.path.join(HERE, "template.html")).read()
+    assert html.count("/*__DATA__*/") == 1
+    open(os.path.join(HERE, "dist", "index.html"), "w").write(html.replace("/*__DATA__*/", blob))
+    print("built dist/index.html | H.4.1 to", data["asof"], "| net liquidity $%.3ftn" % w.nl.iloc[-1],
+          "|", len(blob) // 1024, "KB data")
+
+
+if __name__ == "__main__":
+    main()

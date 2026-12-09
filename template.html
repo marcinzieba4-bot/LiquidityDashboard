@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net Liquidity Dashboard — ZembiHF Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;
+  --bg:#ffffff;--panel:#f6f6f9;--ink:#12122a;--ink2:#565b78;--faint:#8b90ab;--rule:#e5e5ee;--gold:#9a6f12;--gold-soft:#f7f1e1;
+  --nl:#9aa0b8;--ma:#12122a;--up:#00b894;--dn:#f47230;
+  --c-sec:#257de0;--c-oth:#6a4ce2;--c-tga:#f2a600;--c-rrp:#ee7fac;
+  --pos:#15803d;--neg:#c4382f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:28px clamp(14px,3vw,32px) 36px}
+.eyebrow{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.eyebrow:before{content:"";width:24px;height:1px;background:var(--gold)}
+h1{font:700 clamp(28px,4vw,42px)/1.1 "Playfair Display",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+h2{font:700 clamp(21px,2.4vw,26px)/1.2 "Playfair Display",Georgia,serif;margin:0 0 6px;text-wrap:balance}
+h3{font:600 15px/1.3 Inter,sans-serif;margin:0 0 6px}
+p{margin:0 0 10px}
+.lede{color:var(--ink2);font-size:16px;max-width:86ch}
+.sub{color:var(--ink2);max-width:90ch;margin-bottom:12px}
+.note{color:var(--faint);font-size:13px}
+section{margin-top:44px}
+.verdict{margin-top:18px;border:1px solid var(--rule);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;background:var(--gold-soft)}
+.verdict b.tag{display:inline-block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.verdict ul{margin:6px 0 0;padding-left:18px}
+.verdict li{margin:3px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-top:18px}
+.kpi{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:#fff}
+.kpi .l{font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font:700 26px/1.15 "Playfair Display",Georgia,serif;margin:4px 0 2px;white-space:nowrap}
+.kpi .s{font-size:13px;color:var(--ink2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 Inter,sans-serif;border-radius:999px;padding:4px 9px;color:#fff;letter-spacing:.04em}
+.pill.up{background:#008a6f}.pill.dn{background:#c9531a}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 24px;margin-bottom:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.ctl span{font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{font:500 13px Inter,sans-serif;background:none;color:var(--ink2);border:0;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--gold);color:#fff;font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend i.box{height:11px;width:13px}
+.fig{position:relative}
+.fig svg{display:block;width:100%;overflow:visible}
+svg text{font:12px Inter,system-ui,sans-serif;fill:var(--ink2)}
+svg text.lab{font-weight:600;fill:var(--ink)}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.45;box-shadow:0 4px 14px rgb(18 18 42/.12);white-space:nowrap;z-index:3;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}.tip .r{display:flex;justify-content:space-between;gap:16px}.tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:920px){.two{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.half{grid-template-columns:1fr 1fr}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--ink2);vertical-align:bottom;font-size:12.5px}
+th small{display:block;font-weight:400;color:var(--faint)}
+tr.now td{background:var(--gold-soft);font-weight:600}
+.posv{color:var(--pos)}.negv{color:var(--neg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:#fff}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.card .hd b{font-size:15px}
+.card .hd span{font:700 18px "Playfair Display",Georgia,serif;white-space:nowrap}
+.card p{font-size:14px;color:var(--ink2);margin:0 0 8px}
+.card p:last-child{margin:0}
+.card .dir{font-size:12.5px;font-weight:600;color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.cal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;column-gap:36px}
+@media(min-width:920px){.cal{grid-template-columns:1fr 1fr}}
+.cal li{break-inside:avoid;display:grid;grid-template-columns:118px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.cal li b{font-weight:600}.cal li span{color:var(--ink2)}
+.eff{font-weight:600;white-space:nowrap}
+ol.chan{margin:0;padding-left:20px}ol.chan li{margin:0 0 9px;color:var(--ink2)}ol.chan li b{color:var(--ink)}
+.panel{background:var(--panel);border-radius:10px;padding:16px 18px}
+.panel th,.panel td{padding:7px 6px;font-size:13px}
+.foot{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px}
+a{color:var(--gold)}
+@media(max-width:600px){.cal li{grid-template-columns:1fr;gap:2px}.kpi .v{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+
+<div class="eyebrow">Research · Macro liquidity</div>
+<h1>Net Liquidity Dashboard</h1>
+<p class="lede">Net liquidity is the Federal Reserve's balance sheet <b>less</b> the cash the Treasury parks at the Fed (TGA) <b>less</b> the cash money funds park in the Fed's overnight reverse repo (ON RRP). What is left is the money actually sitting in the banking system. The regime follows the direction of its moving average.</p>
+
+<div class="verdict" id="verdict"></div>
+<div class="kpis" id="kpis"></div>
+
+<section>
+  <div class="bar">
+    <div><h2 id="mainTitle">Net liquidity and its 100-day average</h2></div>
+    <div class="ctl">
+      <span>Smoother</span>
+      <div class="seg" id="segN" role="group" aria-label="Moving average length"><button data-n="100">SMA 100</button><button data-n="150">SMA 150</button><button data-n="200">SMA 200</button></div>
+      <span>Range</span>
+      <div class="seg" id="segR" role="group" aria-label="Range"><button data-r="3">3 years</button><button data-r="5">5 years</button><button data-r="0">Since 2017</button></div>
+    </div>
+  </div>
+  <p class="sub" id="mainSub"></p>
+  <div class="legend"><span><i style="background:var(--ma)"></i><span id="lgMa">100-day average</span></span><span><i style="background:var(--nl);height:2px"></i>Net liquidity (weekly)</span><span><i class="box" style="background:var(--up);opacity:.28"></i>UP regime</span><span><i class="box" style="background:var(--dn);opacity:.28"></i>DOWN regime</span></div>
+  <div class="fig" id="figMain"><svg role="img" aria-label="Net liquidity and its moving average with regime bands"></svg><div class="tip" hidden></div></div>
+</section>
+
+<section>
+  <h2>Liquidity regimes since 2017</h2>
+  <p class="sub" id="regSub"></p>
+  <div class="scroll"><table id="regT"><thead><tr>
+    <th>Regime</th><th>From</th><th>To</th><th>Length</th>
+    <th>Average<small>change, $bn</small></th>
+    <th>Fed assets<small>contribution</small></th><th>TGA<small>contribution</small></th><th>ON RRP<small>contribution</small></th>
+    <th>S&amp;P 500</th><th>Bitcoin</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:8px">Contributions split the change in the moving average exactly: a rising TGA or RRP shows as a negative contribution. Asset returns are price returns between the regime's first and last day; regimes are dated by the H.4.1 Wednesday, which is published a day later.</p>
+  <div class="two half" style="margin-top:18px">
+    <div class="panel" id="smoothBox"></div>
+    <div class="panel" id="retBox"></div>
+  </div>
+</section>
+
+<section>
+  <div class="bar">
+    <div><h2>What moves liquidity: contributions</h2></div>
+    <div class="ctl"><span>Change over</span><div class="seg" id="segW" role="group" aria-label="Window"><button data-w="13">13 weeks</button><button data-w="26">26 weeks</button><button data-w="52">52 weeks</button></div></div>
+  </div>
+  <p class="sub">Each bar splits the change in net liquidity over the window into its four sources. Above zero adds liquidity, below zero drains it; the dark line is the net.</p>
+  <div class="legend"><span><i class="box" style="background:var(--c-sec)"></i>Fed securities (QE / QT / bill purchases)</span><span><i class="box" style="background:var(--c-oth)"></i>Other Fed assets (lending, repo, swaps)</span><span><i class="box" style="background:var(--c-tga)"></i>Treasury cash (TGA, inverted)</span><span><i class="box" style="background:var(--c-rrp)"></i>ON RRP (inverted)</span><span><i style="background:var(--ma)"></i>Net change</span></div>
+  <div class="two">
+    <div class="fig" id="figCon"><svg role="img" aria-label="Rolling contributions to the change in net liquidity"></svg><div class="tip" hidden></div></div>
+    <div>
+      <h3 id="conNowT">Latest window</h3>
+      <div class="fig" id="figNow"><svg role="img" aria-label="Latest window contributions"></svg></div>
+      <p class="note" id="conNote"></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>What is next for each driver</h2>
+  <p class="sub">Where each piece stands on <span class="asofTxt"></span>, and what could turn it. Policy facts are as of 9 December 2026, before that day's FOMC decision was known.</p>
+  <div class="cards" id="cards"></div>
+  <div style="margin-top:24px">
+    <div>
+      <h3>The plumbing: reserves, Treasury cash and the RRP cushion ($ trillion)</h3>
+      <div class="fig" id="figPl"><svg role="img" aria-label="Bank reserves, TGA and ON RRP levels"></svg><div class="tip" hidden></div></div>
+      <p class="note">The RRP cushion absorbed QT and Treasury issuance in 2023–25. With it empty, a rise in Treasury cash or a fall in Fed assets now comes straight out of bank reserves.</p>
+    </div>
+    <div style="margin-top:22px">
+      <h3>When the direction can change</h3>
+      <ul class="cal" id="cal"></ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The Fed's attitude to its balance sheet, and how rates feed into it</h2>
+  <div class="two half">
+    <div>
+      <h3>Stance today: hold the size, change the mix, study a shrink</h3>
+      <p id="stance1"></p>
+      <p>Under Chair Warsh the June 2026 meeting changed the purchase instruction from "increase" to "when appropriate, increase", and set up task forces, one of them on the size and composition of the balance sheet. Bill purchases were cut to zero from 14 August. Mortgage bonds still run off at about $15bn a month and are replaced with Treasury bills, so the total is flat while the mix shifts toward bills.</p>
+      <p>Warsh told the Senate in April that "slowly and deliberatively, I believe we need a smaller central bank balance sheet", and has since said a reduction will take years, not months. He has not committed to a plan; the July minutes showed other voters preferring to wait for the task force, which is due to report in early 2027. <b>The bias is therefore to shrink, but not yet and not fast.</b> The one thing that would reverse it quickly is funding stress, because the "ample reserves" commitment still stands.</p>
+    </div>
+    <div>
+      <h3>How interest-rate moves reach liquidity indirectly</h3>
+      <div class="fig" id="figR"><svg role="img" aria-label="Fed funds upper bound, 2-year and 10-year Treasury yields"></svg><div class="tip" hidden></div></div>
+      <p class="note" id="rateNote"></p>
+    </div>
+  </div>
+  <ol class="chan" style="margin-top:14px">
+    <li><b>A hiking Fed does not buy for comfort.</b> With inflation near 3.7% and the policy rate rising again, purchases can only restart for plumbing reasons (scarce reserves), not to support markets. The bar for an UP turn from the Fed is funding stress.</li>
+    <li><b>High long yields delay the shrink.</b> With the 10-year near 5%, letting long bonds or mortgages go faster would push yields higher still, which is why the timing has been called inopportune. Higher yields protect the size of the balance sheet in the near term; falling yields would open the door to runoff.</li>
+    <li><b>Higher mortgage rates slow MBS prepayments,</b> so the passive runoff the Fed relies on gets smaller. That slows the change in mix, not the total.</li>
+    <li><b>Higher rates raise the Treasury's interest bill and its borrowing</b> ($618bn net in Q4, $800bn planned for Q1). With the RRP cushion empty, new bills are paid for out of bank reserves rather than idle money-fund cash, so every rebuild of Treasury cash drains liquidity one for one.</li>
+    <li><b>Rates and balance sheet are substitutes in Warsh's framework.</b> A smaller balance sheet removes accommodation, which leaves room for a lower policy rate. If inflation cools, the likely mix is rate cuts paired with runoff, so falling rates would not by themselves mean rising liquidity.</li>
+    <li><b>Funding rates are the tripwire.</b> When SOFR trades persistently above the rate the Fed pays on reserves, reserves are getting scarce. That is the signal that brought bill purchases in December 2025 and would bring them back.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>How to use this</h2>
+  <div class="panel" id="useBox"></div>
+</section>
+
+<div class="foot">
+  <p class="note" id="method"></p>
+  <p class="note">Policy sources: Federal Reserve FOMC statements, implementation notes and the 16 September 2026 press conference; Treasury quarterly refunding statement of 4 November 2026; reporting by CNBC (25 Sep 2026), Bloomberg (1 Jul 2026) and Wolf Street (13 Aug and 3 Dec 2026). Research only, not investment advice. Regime statistics are hindsight: the regime is only known after the average has turned.</p>
+</div>
+</div>
+
+<script>
+const D = /*__DATA__*/;
+(() => {
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const BAND = 0.25, K = 20, T0 = "2017-01-01";
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtD = s => { const [y,m,d] = s.split("-"); return +d + " " + MON[m-1] + " " + y; };
+const fmtM = s => { const [y,m] = s.split("-"); return MON[m-1] + " " + y; };
+const tn = (v, n=2) => "$" + v.toFixed(n) + "tn";
+const bn = v => (v >= 0 ? "+" : "−") + "$" + Math.abs(Math.round(v * 1000)).toLocaleString("en-US") + "bn";
+const bnPlain = v => (v >= 0 ? "+" : "−") + Math.abs(Math.round(v * 1000)).toLocaleString("en-US");
+const pct = (v, n=0) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(n) + "%";
+const cls = v => v >= 0 ? "posv" : "negv";
+
+/* ---------- daily grid: Wednesday levels carried forward onto business days ---------- */
+const days = D.days, N = days.length;
+const wk = new Int32Array(N); { let j = 0; for (let i = 0; i < N; i++) { while (j + 1 < D.weeks.length && D.weeks[j + 1] <= days[i]) j++; wk[i] = j; } }
+const daily = k => Float64Array.from(wk, j => D.w[k][j]);
+const d = { nl: daily("nl"), assets: daily("assets"), tga: daily("tga"), rrp: daily("rrp") };
+const iT0 = days.findIndex(x => x >= T0), iEnd = N - 1;
+const sma = (a, n) => { const o = new Float64Array(a.length).fill(NaN); let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= n) s -= a[i - n]; if (i >= n - 1) o[i] = s / n; } return o; };
+
+function model(n) {
+  const ma = sma(d.nl, n), mA = sma(d.assets, n), mT = sma(d.tga, n), mR = sma(d.rrp, n);
+  const st = new Int8Array(N), chg = new Float64Array(N).fill(NaN); let cur = 0, raw = 0, rawFlips = 0;
+  for (let i = 0; i < N; i++) {
+    if (i >= n - 1 + K) { chg[i] = (ma[i] / ma[i - K] - 1) * 100; if (chg[i] > BAND) cur = 1; else if (chg[i] < -BAND) cur = -1; }
+    st[i] = cur;
+    if (i >= n && i >= iT0) { const s = Math.sign(ma[i] - ma[i - 1]); if (s && s !== raw) { if (raw) rawFlips++; raw = s; } }
+  }
+  const segs = []; let a = 0;
+  for (let i = 1; i <= N; i++) if (i === N || st[i] !== st[a]) { if (st[a] && i - 1 >= iT0) segs.push({ a, b: i - 1, s: st[a] }); a = i; }
+  for (const g of segs) {
+    const a0 = Math.max(g.a, n - 1);
+    g.len = g.b - g.a + 1; g.dMa = ma[g.b] - ma[a0]; g.cA = mA[g.b] - mA[a0]; g.cT = -(mT[g.b] - mT[a0]); g.cR = -(mR[g.b] - mR[a0]);
+    const r = k => { const x = D.d[k], i0 = Math.max(g.a, iT0); return x[i0] && x[g.b] ? x[g.b] / x[i0] - 1 : null; };
+    g.spx = r("spx"); g.btc = r("btc");
+  }
+  /* compounded return per state since 2017 */
+  const ann = k => { const x = D.d[k], o = {}; for (const s of [1, -1]) { let lr = 0, n2 = 0; for (let i = iT0 + 1; i < N; i++) if (st[i - 1] === s && x[i] && x[i - 1]) { lr += Math.log(x[i] / x[i - 1]); n2++; } o[s] = { r: Math.exp(lr * 261 / n2) - 1, yrs: n2 / 261 }; } return o; };
+  /* level needed over the next K days to flip the regime */
+  let old = 0; for (let i = N - n; i < N - n + K; i++) old += d.nl[i];
+  const need = s => (s * BAND / 100 * ma[iEnd] * n + old) / K;
+  return { n, ma, st, chg, segs, rawFlips, ann: { spx: ann("spx"), btc: ann("btc") }, needUp: need(1), needDn: need(-1) };
+}
+const models = {}; const M = n => models[n] || (models[n] = model(n));
+const S = { n: 100, r: 0, w: 13 };
+
+/* ---------- svg helpers ---------- */
+const el = (p, t, a = {}, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
+function frame(id, H, m) {
+  const fig = $(id), svg = fig.querySelector("svg"), W = Math.max(300, fig.clientWidth);
+  svg.innerHTML = ""; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  return { fig, svg, W, H, m, x0: m.l, x1: W - m.r, y0: H - m.b, y1: m.t, tip: fig.querySelector(".tip") };
+}
+const nice = (lo, hi, n = 5) => { const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw); const a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st, t = []; for (let v = a; v <= b + st / 2; v += st) t.push(+v.toFixed(6)); return t; };
+function yAxis(f, ticks, fmt) {
+  const y = v => f.y0 + (v - ticks[0]) / (ticks[ticks.length - 1] - ticks[0]) * (f.y1 - f.y0);
+  for (const t of ticks) { el(f.svg, "line", { x1: f.x0, x2: f.x1, y1: y(t), y2: y(t), stroke: t === 0 ? "#b9bccd" : "#eeeef4", "stroke-width": 1 }); el(f.svg, "text", { x: f.x0 - 8, y: y(t) + 4, "text-anchor": "end" }, fmt(t)); }
+  return y;
+}
+function xAxis(f, i0, i1) {
+  const x = i => f.x0 + (i - i0) / (i1 - i0) * (f.x1 - f.x0); let last = -99;
+  for (let i = i0 + 1; i <= i1; i++) if (days[i].slice(0, 4) !== days[i - 1].slice(0, 4)) { const px = x(i); el(f.svg, "line", { x1: px, x2: px, y1: f.y0, y2: f.y0 + 5, stroke: "#b9bccd" }); if (px - last > 44 && px < f.x1 - 14) { el(f.svg, "text", { x: px + 4, y: f.y0 + 18 }, days[i].slice(0, 4)); last = px; } }
+  return x;
+}
+const path = (xs, ys) => { let p = "", pen = false; for (let k = 0; k < xs.length; k++) { if (ys[k] == null || isNaN(ys[k])) { pen = false; continue; } p += (pen ? "L" : "M") + xs[k].toFixed(1) + " " + ys[k].toFixed(1); pen = true; } return p; };
+function hover(f, i0, i1, x, html, mark) {
+  const hit = el(f.svg, "rect", { x: f.x0, y: f.y1, width: f.x1 - f.x0, height: f.y0 - f.y1, fill: "transparent" });
+  const cross = el(f.svg, "line", { y1: f.y1, y2: f.y0, stroke: "#12122a", "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden", "pointer-events": "none" });
+  const g = el(f.svg, "g", { "pointer-events": "none" });
+  const move = ev => { const r = f.svg.getBoundingClientRect(), px = (ev.clientX - r.left) * f.W / r.width; const i = Math.round(Math.min(i1, Math.max(i0, i0 + (px - f.x0) / (f.x1 - f.x0) * (i1 - i0)))); cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible"); g.innerHTML = ""; if (mark) mark(g, i); f.tip.innerHTML = html(i); f.tip.hidden = false; const tw = f.tip.offsetWidth, left = x(i) * r.width / f.W; f.tip.style.left = (left + 14 + tw > r.width ? left - tw - 14 : left + 14) + "px"; f.tip.style.top = "8px"; };
+  const out = () => { cross.setAttribute("visibility", "hidden"); g.innerHTML = ""; f.tip.hidden = true; };
+  hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move); hit.addEventListener("pointerleave", out);
+}
+const range = () => S.r ? Math.max(iT0, iEnd - S.r * 261) : iT0;
+
+/* ---------- main chart ---------- */
+function drawMain() {
+  const m = M(S.n), i0 = range(), i1 = iEnd, f = frame("#figMain", 430, { l: 52, r: 16, t: 22, b: 28 });
+  let lo = Infinity, hi = -Infinity; for (let i = i0; i <= i1; i++) { lo = Math.min(lo, d.nl[i], m.ma[i]); hi = Math.max(hi, d.nl[i], m.ma[i]); }
+  const pad = (hi - lo) * 0.05, ticks = nice(lo - pad, hi + pad, 6);
+  const bg = el(f.svg, "g"), y = yAxis(f, ticks, v => "$" + v.toFixed(1) + "tn"), x = xAxis(f, i0, i1);
+  for (const g of m.segs) { if (g.b < i0) continue; const a = x(Math.max(g.a, i0)), b = x(Math.min(g.b + 1, i1)); el(bg, "rect", { x: a, y: f.y1, width: Math.max(0, b - a), height: f.y0 - f.y1, fill: g.s > 0 ? "var(--up)" : "var(--dn)", opacity: .16 }); if (b - a > 34) el(f.svg, "text", { x: (a + b) / 2, y: f.y1 - 7, "text-anchor": "middle", class: "lab", style: "font-size:11px;letter-spacing:.06em" }, g.s > 0 ? "UP" : "DOWN"); }
+  const xs = [], yn = [], ym = []; for (let i = i0; i <= i1; i++) { xs.push(x(i)); yn.push(y(d.nl[i])); ym.push(y(m.ma[i])); }
+  el(f.svg, "path", { d: path(xs, yn), fill: "none", stroke: "var(--nl)", "stroke-width": 1.4, "stroke-linejoin": "round" });
+  el(f.svg, "path", { d: path(xs, ym), fill: "none", stroke: "var(--ma)", "stroke-width": 2.4, "stroke-linejoin": "round" });
+  el(f.svg, "circle", { cx: x(i1), cy: y(m.ma[i1]), r: 4, fill: "var(--ma)", stroke: "#fff", "stroke-width": 2 });
+  hover(f, i0, i1, x, i => `<b>${fmtD(days[i])}</b> · ${m.st[i] > 0 ? "UP" : m.st[i] < 0 ? "DOWN" : "n/a"}<div class="r"><span>Net liquidity</span><b>${tn(d.nl[i], 3)}</b></div><div class="r"><span>${S.n}-day average</span><b>${tn(m.ma[i], 3)}</b></div><div class="r"><span>Average, 20-day change</span><b>${isNaN(m.chg[i]) ? "–" : (m.chg[i] >= 0 ? "+" : "−") + Math.abs(m.chg[i]).toFixed(2) + "%"}</b></div><div class="r"><span>Fed assets</span><span>${tn(d.assets[i], 3)}</span></div><div class="r"><span>TGA</span><span>${tn(d.tga[i], 3)}</span></div><div class="r"><span>ON RRP</span><span>${tn(d.rrp[i], 3)}</span></div>`,
+    (g, i) => { el(g, "circle", { cx: x(i), cy: y(m.ma[i]), r: 4, fill: "var(--ma)", stroke: "#fff", "stroke-width": 2 }); });
+}
+
+/* ---------- regimes table and boxes ---------- */
+function drawRegimes() {
+  const m = M(S.n), tb = $("#regT tbody"); tb.innerHTML = "";
+  const span = g => { const mo = g.len / 21; return mo >= 18 ? (mo / 12).toFixed(1) + " years" : mo.toFixed(mo < 10 ? 1 : 0) + " months"; };
+  const c = v => `<td class="${cls(v)}">${bnPlain(v)}</td>`, r = v => v == null ? "<td>–</td>" : `<td class="${cls(v)}">${pct(v)}</td>`;
+  [...m.segs].reverse().forEach((g, k) => {
+    const tr = document.createElement("tr"); if (!k) tr.className = "now";
+    tr.innerHTML = `<td><span class="pill ${g.s > 0 ? "up" : "dn"}">${g.s > 0 ? "▲ UP" : "▼ DOWN"}</span></td><td>${g.a < iT0 ? "before 2017" : fmtD(days[g.a])}</td><td>${k ? fmtD(days[g.b]) : "ongoing"}</td><td>${span(g)}</td>${c(g.dMa)}${c(g.cA)}${c(g.cT)}${c(g.cR)}${r(g.spx)}${r(g.btc)}`;
+    tb.appendChild(tr);
+  });
+  const lens = m.segs.slice(0, -1).filter(g => g.a >= iT0).map(g => g.len).sort((a, b) => a - b);
+  $("#regSub").innerHTML = `A new regime starts when the ${S.n}-day average changes direction. To keep one-week wobbles from counting, a turn is confirmed only once the average has moved more than ${BAND}% over ${K} trading days against the old direction. That gives <b>${m.segs.length} regimes since 2017</b>; completed ones lasted from ${(lens[0] / 21).toFixed(1)} months to ${(lens[lens.length - 1] / 252).toFixed(1)} years. Newest first.`;
+  const row = n => { const q = M(n), l = q.segs.slice(0, -1).filter(g => g.a >= iT0).map(g => g.len); const cur = q.segs[q.segs.length - 1]; return `<tr${n === S.n ? ' class="now"' : ""}><td>SMA ${n}</td><td>${q.rawFlips}</td><td>${q.segs.length}</td><td>${(Math.min(...l) / 21).toFixed(1)} mo</td><td>${(Math.max(...l) / 252).toFixed(1)} yr</td><td>${cur.s > 0 ? "UP" : "DOWN"}, ${fmtM(days[cur.a])}</td></tr>`; };
+  $("#smoothBox").innerHTML = `<h3>Which smoother? Length alone does not fix the flipping</h3><p style="color:var(--ink2);font-size:14px">The data is weekly, so the raw slope of any average flips sign every few weeks, at 100, 150 and 200 days alike. The confirmation hurdle is what produces regimes of months to years. A longer average then gives fewer, longer regimes but calls each turn later.</p><div class="scroll"><table><thead><tr><th>Smoother</th><th>Raw slope flips</th><th>Regimes<small>with hurdle</small></th><th>Shortest</th><th>Longest</th><th>Now, since</th></tr></thead><tbody>${[100, 150, 200].map(row).join("")}</tbody></table></div><p class="note" style="margin:8px 0 0">SMA 100 with the hurdle is the default: it turns about two to four months earlier than SMA 200 and its shortest regime is still about two months. Switch above to see the others.</p>`;
+  const a = m.ann, line = (k, nm) => `<tr><td>${nm}</td><td class="${cls(a[k][1].r)}">${pct(a[k][1].r)}</td><td class="${cls(a[k][-1].r)}">${pct(a[k][-1].r)}</td></tr>`;
+  $("#retBox").innerHTML = `<h3>What the regime has meant for risk assets (hindsight)</h3><div class="scroll"><table><thead><tr><th>Annualised price return since 2017</th><th>In UP regimes<small>${a.spx[1].yrs.toFixed(1)} years</small></th><th>In DOWN regimes<small>${a.spx[-1].yrs.toFixed(1)} years</small></th></tr></thead><tbody>${line("spx", "S&P 500")}${line("btc", "Bitcoin")}</tbody></table></div><p class="note" style="margin:8px 0 0">Compounded daily returns on days spent in each regime under the selected smoother. A handful of regimes is a small sample, and the 2020–21 expansion dominates the UP column.</p>`;
+}
+
+/* ---------- contributions ---------- */
+const COMP = [["sec", "Fed securities", "var(--c-sec)", 1], ["other", "Other Fed assets", "var(--c-oth)", 1], ["tga", "Treasury cash (TGA)", "var(--c-tga)", -1], ["rrp", "ON RRP", "var(--c-rrp)", -1]];
+function drawCon() {
+  const W = D.weeks, w = S.w, j0 = Math.max(W.findIndex(x => x >= days[range()]), w), j1 = W.length - 1;
+  const f = frame("#figCon", 340, { l: 52, r: 12, t: 12, b: 28 });
+  const rows = []; let lo = 0, hi = 0;
+  for (let j = j0; j <= j1; j++) { const v = COMP.map(c => c[3] * (D.w[c[0]][j] - D.w[c[0]][j - w])); const p = v.filter(z => z > 0).reduce((a, b) => a + b, 0), n = v.filter(z => z < 0).reduce((a, b) => a + b, 0); lo = Math.min(lo, n); hi = Math.max(hi, p); rows.push({ j, v, net: D.w.nl[j] - D.w.nl[j - w] }); }
+  const ticks = nice(lo, hi, 6), y = yAxis(f, ticks, v => (v > 0 ? "+" : v < 0 ? "−" : "") + (Math.abs(v) >= 1 ? "$" + Math.abs(v).toFixed(1) + "tn" : "$" + Math.round(Math.abs(v) * 1000) + "bn"));
+  const x = j => f.x0 + (j - j0 + .5) / (j1 - j0 + 1) * (f.x1 - f.x0), bw = Math.max(1, (f.x1 - f.x0) / (j1 - j0 + 1) - (j1 - j0 < 200 ? 1 : .4));
+  let last = -99; for (let j = j0 + 1; j <= j1; j++) if (W[j].slice(0, 4) !== W[j - 1].slice(0, 4)) { const px = x(j) - bw / 2; el(f.svg, "line", { x1: px, x2: px, y1: f.y0, y2: f.y0 + 5, stroke: "#b9bccd" }); if (px - last > 44 && px < f.x1 - 14) { el(f.svg, "text", { x: px + 4, y: f.y0 + 18 }, W[j].slice(0, 4)); last = px; } }
+  for (const r of rows) { let up = 0, dn = 0; r.v.forEach((v, k) => { const a = v >= 0 ? up : dn, b = a + v; el(f.svg, "rect", { x: x(r.j) - bw / 2, y: Math.min(y(a), y(b)), width: bw, height: Math.abs(y(a) - y(b)), fill: COMP[k][2] }); if (v >= 0) up = b; else dn = b; }); }
+  el(f.svg, "path", { d: path(rows.map(r => x(r.j)), rows.map(r => y(r.net))), fill: "none", stroke: "#fff", "stroke-width": 4.5, "stroke-linejoin": "round" });
+  el(f.svg, "path", { d: path(rows.map(r => x(r.j)), rows.map(r => y(r.net))), fill: "none", stroke: "var(--ma)", "stroke-width": 2, "stroke-linejoin": "round" });
+  const hit = el(f.svg, "rect", { x: f.x0, y: f.y1, width: f.x1 - f.x0, height: f.y0 - f.y1, fill: "transparent" });
+  const cross = el(f.svg, "line", { y1: f.y1, y2: f.y0, stroke: "#12122a", "stroke-dasharray": "3 3", visibility: "hidden", "pointer-events": "none" });
+  const move = ev => { const b = f.svg.getBoundingClientRect(), px = (ev.clientX - b.left) * f.W / b.width, k = Math.min(rows.length - 1, Math.max(0, Math.floor((px - f.x0) / (f.x1 - f.x0) * rows.length))), r = rows[k]; cross.setAttribute("x1", x(r.j)); cross.setAttribute("x2", x(r.j)); cross.setAttribute("visibility", "visible"); f.tip.innerHTML = `<b>${w} weeks to ${fmtD(W[r.j])}</b>` + COMP.map((c, q) => `<div class="r"><span><i style="background:${c[2]}"></i>${c[1]}</span><b>${bn(r.v[q])}</b></div>`).join("") + `<div class="r" style="border-top:1px solid var(--rule);margin-top:3px;padding-top:3px"><span>Net liquidity</span><b>${bn(r.net)}</b></div>`; f.tip.hidden = false; const tw = f.tip.offsetWidth, left = x(r.j) * b.width / f.W; f.tip.style.left = (left + 14 + tw > b.width ? left - tw - 14 : left + 14) + "px"; f.tip.style.top = "8px"; };
+  hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move); hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); f.tip.hidden = true; });
+
+  /* latest window: horizontal bars */
+  const L = rows[rows.length - 1], items = COMP.map((c, k) => [c[1], L.v[k], c[2]]).concat([["Net liquidity", L.net, "var(--ma)"]]);
+  const g = frame("#figNow", items.length * 46 + 8, { l: 0, r: 0, t: 0, b: 0 }), mx = Math.max(...items.map(i => Math.abs(i[1])), 1e-6), mid = g.W / 2, sc = (g.W / 2 - 78) / mx;
+  el(g.svg, "line", { x1: mid, x2: mid, y1: 0, y2: g.H, stroke: "#b9bccd" });
+  items.forEach((it, k) => { const yy = k * 46 + 6, wd = Math.abs(it[1]) * sc, pos = it[1] >= 0; if (k === items.length - 1) el(g.svg, "line", { x1: 0, x2: g.W, y1: yy - 3, y2: yy - 3, stroke: "var(--rule)" });
+    el(g.svg, "text", { x: pos ? mid - 8 : mid + 8, y: yy + 13, "text-anchor": pos ? "end" : "start", class: "lab" }, it[0]);
+    el(g.svg, "rect", { x: pos ? mid : mid - wd, y: yy + 20, width: Math.max(wd, 1), height: 14, rx: 3, fill: it[2] });
+    el(g.svg, "text", { x: pos ? mid + wd + 6 : mid - wd - 6, y: yy + 32, "text-anchor": pos ? "start" : "end", class: "lab" }, bn(it[1])); });
+  $("#conNowT").textContent = `Latest ${w} weeks, to ${fmtD(W[j1])}`;
+  const big = COMP.map((c, k) => [c[1], L.v[k]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+  $("#conNote").innerHTML = `Biggest single mover: <b>${big[0]}</b> (${bn(big[1])}). Since 2017 the large swings came from Fed securities (QE in 2020–21, QT in 2022–25) and from the RRP filling in 2021–22 and emptying in 2023–25; the TGA sets the quarter-to-quarter rhythm.`;
+}
+
+/* ---------- simple multi-line chart ---------- */
+function lines(id, H, series, fmt, i0, tipTitle) {
+  const f = frame(id, H, { l: 46, r: 92, t: 10, b: 28 }), i1 = iEnd; let lo = Infinity, hi = -Infinity;
+  for (const s of series) for (let i = i0; i <= i1; i++) { const v = s.v[i]; if (v != null && !isNaN(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+  const ticks = nice(Math.min(lo, 0), hi, 5), y = yAxis(f, ticks, fmt), x = xAxis(f, i0, i1), ends = [];
+  for (const s of series) { const xs = [], ys = []; for (let i = i0; i <= i1; i++) { xs.push(x(i)); ys.push(s.v[i] == null ? null : y(s.v[i])); } el(f.svg, "path", { d: path(xs, ys), fill: "none", stroke: s.c, "stroke-width": 2, "stroke-linejoin": "round" }); ends.push({ s, y: y(s.v[i1]) }); }
+  ends.sort((a, b) => a.y - b.y); for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 15) ends[k].y = ends[k - 1].y + 15;
+  for (const e of ends) { el(f.svg, "circle", { cx: f.x1, cy: y(e.s.v[i1]), r: 3.5, fill: e.s.c, stroke: "#fff", "stroke-width": 1.5 }); el(f.svg, "text", { x: f.x1 + 8, y: e.y + 4, class: "lab" }, e.s.short + " " + e.s.f(e.s.v[i1])); }
+  hover(f, i0, i1, x, i => `<b>${fmtD(days[i])}</b>` + series.map(s => `<div class="r"><span><i style="background:${s.c}"></i>${s.name}</span><b>${s.v[i] == null ? "–" : s.f(s.v[i])}</b></div>`).join(""));
+}
+const dRes = daily("reserves");
+function drawPl() { lines("#figPl", 280, [{ name: "Bank reserves", short: "Reserves", v: dRes, c: "var(--c-sec)", f: v => tn(v) }, { name: "Treasury cash (TGA)", short: "TGA", v: d.tga, c: "var(--c-tga)", f: v => tn(v) }, { name: "ON RRP", short: "RRP", v: d.rrp, c: "var(--c-rrp)", f: v => tn(v) }], v => "$" + v.toFixed(1), range()); }
+function drawR() { const p = v => v.toFixed(2) + "%"; lines("#figR", 250, [{ name: "10-year Treasury", short: "10y", v: D.d.y10, c: "var(--c-oth)", f: p }, { name: "2-year Treasury", short: "2y", v: D.d.y2, c: "var(--c-tga)", f: p }, { name: "Fed funds, upper bound", short: "Fed", v: D.d.ff, c: "var(--c-sec)", f: p }], v => v + "%", iT0); }
+
+/* ---------- text blocks ---------- */
+const w = D.w, jl = D.weeks.length - 1, lastW = k => w[k][jl], chgW = (k, n) => w[k][jl] - w[k][jl - n];
+function drawText() {
+  const m = M(S.n), cur = m.segs[m.segs.length - 1], up = cur.s > 0, c20 = m.chg[iEnd];
+  document.querySelectorAll(".asofTxt").forEach(e => e.textContent = fmtD(D.asof));
+  $("#mainTitle").textContent = `Net liquidity and its ${S.n}-day average`; $("#lgMa").textContent = `${S.n}-day average`;
+  $("#mainSub").innerHTML = `Weekly Wednesday levels from the Fed's H.4.1 release, carried onto trading days. Bands show the regime: the direction of the ${S.n}-day average, confirmed by the ${BAND}% hurdle.`;
+  const need = up ? m.needDn : m.needUp, gap = need - d.nl[iEnd];
+  const flip = `To turn the regime ${up ? "DOWN" : "UP"}, net liquidity would have to average ${up ? "below" : "above"} <b>${tn(need)}</b> over the next ${K} trading days (it is ${tn(d.nl[iEnd])} now, a gap of ${bn(gap).replace(/^[+−]/, "")}).`;
+  const sm = [100, 150, 200].map(n => { const q = M(n).segs; return q[q.length - 1].s; }), agree = sm.every(s => s === sm[0]);
+  $("#verdict").innerHTML = `<b class="tag">Summary · H.4.1 for ${fmtD(D.asof)}</b><div style="font-size:17px;font-weight:600">Net liquidity is ${tn(d.nl[iEnd])} and going sideways; the ${S.n}-day regime is <span class="pill ${up ? "up" : "dn"}">${up ? "▲ UP" : "▼ DOWN"}</span> since ${fmtD(days[cur.a])}.</div><ul>
+  <li>${agree ? "All three smoothers agree on the direction." : `The smoothers disagree (SMA 100 ${sm[0] > 0 ? "UP" : "DOWN"}, SMA 150 ${sm[1] > 0 ? "UP" : "DOWN"}, SMA 200 ${sm[2] > 0 ? "UP" : "DOWN"}), which is what a flat market in liquidity looks like: no strong tailwind and no strong headwind.`} The average moved ${(c20 >= 0 ? "+" : "−") + Math.abs(c20).toFixed(2)}% over the last ${K} trading days.</li>
+  <li>The Fed has stopped adding (bill purchases at zero since August, assets flat near ${tn(lastW("assets"))}), the RRP cushion is empty, so <b>Treasury cash is the swing factor</b>: at ${tn(lastW("tga"), 3)} against a Treasury target of $0.85tn for end-December and $1.00tn for end-March.</li>
+  <li>${flip}</li></ul>`;
+  const k = (l, v, s) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $("#kpis").innerHTML = k("Net liquidity", tn(d.nl[iEnd], 3), `${bn(chgW("nl", 13))} in 13 weeks`) + k(`${S.n}-day average`, tn(m.ma[iEnd], 3), `${(c20 >= 0 ? "+" : "−") + Math.abs(c20).toFixed(2)}% in ${K} days · hurdle ±${BAND}%`) + k("Regime", up ? "UP" : "DOWN", `${(cur.len / 21).toFixed(1)} months, since ${fmtD(days[cur.a])}`) + k("Fed assets", tn(lastW("assets"), 3), `${bn(chgW("assets", 13))} in 13 weeks`) + k("Treasury cash (TGA)", tn(lastW("tga"), 3), `${bn(chgW("tga", 13))} in 13 weeks`) + k("ON RRP", "$" + Math.round(lastW("rrp") * 1000) + "bn", `cushion empty · peak $${(Math.max(...w.rrp)).toFixed(2)}tn`);
+
+  const sp = (() => { let s = 0, n = 0, s2 = 0, n2 = 0; for (let i = iEnd; i > iEnd - 60; i--) { const v = (D.d.sofr[i] - D.d.iorb[i]) * 100; if (i > iEnd - 20) { s += v; n++; } else { s2 += v; n2++; } } return [s / n, s2 / n2]; })();
+  const card = (c, t, v, body, dir) => `<div class="card"><div class="hd"><b><i class="dot" style="background:${c}"></i>${t}</b><span>${v}</span></div>${body}<p class="dir">${dir}</p></div>`;
+  $("#cards").innerHTML =
+    card("var(--c-sec)", "Fed assets", tn(lastW("assets"), 2), `<p>Flat. Bill purchases began in December 2025 at $40bn a month, were cut to $10bn in April and to zero from 14 August 2026. Mortgage runoff (about $15bn a month) is reinvested in bills, which now stand at $${Math.round(lastW("bills") * 1000)}bn.</p><p>Next: the balance-sheet task force reports in early 2027, with first readouts possible at the December or January meeting.</p>`, "Direction: flat now · risk skewed to a slow shrink in 2027 · turns up only on funding stress") +
+    card("var(--c-tga)", "Treasury cash (TGA)", tn(lastW("tga"), 3), `<p>The swing factor. Treasury's November refunding assumes $850bn at end-December, peaks near $1.025tn (±$50bn) in late January, and $1.00tn at end-March.</p><p>From today's level that is roughly ${bn(lastW("tga") - 0.85)} released into year-end, then about −$150bn drained again by end-March.</p>`, "Direction: adds liquidity into year-end · drains in Q1 · next targets at the early-February refunding") +
+    card("var(--c-rrp)", "ON RRP", "$" + Math.round(lastW("rrp") * 1000) + "bn", `<p>Empty. Money funds moved about $2.5tn out of the facility into Treasury bills between 2023 and 2025, which is what kept net liquidity up through QT.</p><p>It can no longer add anything. It can only drain, briefly, at quarter- and year-ends when funds park cash overnight.</p>`, "Direction: no upside left · small year-end drain, reversed in January") +
+    card("var(--c-oth)", "Reserves and funding stress", tn(lastW("reserves"), 2), `<p>Reserves are near the level at which the Fed ended QT. SOFR has averaged ${(sp[0] >= 0 ? "+" : "−") + Math.abs(sp[0]).toFixed(0)}bp against the rate on reserves over the last 20 days, versus ${(sp[1] >= 0 ? "+" : "−") + Math.abs(sp[1]).toFixed(0)}bp in the 40 days before; standing-repo use peaked at $42bn on 30 November.</p><p>A persistent positive spread is what would make the desk restart bill purchases.</p>`, "The trigger to watch: it is the fastest route to an UP turn");
+  $("#cal").innerHTML = [
+    ["9 Dec 2026", "FOMC decision", "Markets priced a hike to 4.00–4.25%. Watch for any word on the balance-sheet task force or on bill purchases.", "↕"],
+    ["Late Dec", "Treasury cash falls toward $850bn", "Adds roughly $100bn; partly masked by the year-end jump in RRP and repo rates.", "▲"],
+    ["Late Jan 2027", "TGA peaks near $1.025tn; FOMC meets", "Drain of about $150–175bn from the year-end low. First full discussion of the task-force work is possible.", "▼"],
+    ["Early Feb", "Treasury refunding", "New cash-balance targets and bill supply for the spring.", "↕"],
+    ["Early 2027", "Balance-sheet task force reports", "Size and composition. A runoff plan would start a structural DOWN leg; a bills-only swap would not change the total.", "▼"],
+    ["End-Mar", "TGA target $1.00tn", "Liquidity lower than at year-end unless Fed assets grow.", "▼"],
+    ["Mid-Apr", "Tax receipts", "Treasury cash jumps, the seasonal low point for liquidity.", "▼"],
+    ["Any time", "SOFR persistently above the rate on reserves", "Scarce reserves bring bill purchases back: the one catalyst for a durable UP regime.", "▲"]
+  ].map(r => `<li><b>${r[0]}</b><div><b>${r[1]}</b> <span class="eff ${r[3] === "▲" ? "posv" : r[3] === "▼" ? "negv" : ""}">${r[3]}</span><br><span>${r[2]}</span></div></li>`).join("");
+
+  let pk = 0; w.assets.forEach((v, j) => { if (v > w.assets[pk]) pk = j; }); let tr = pk; for (let j = pk; j <= jl; j++) if (w.assets[j] < w.assets[tr]) tr = j;
+  $("#stance1").innerHTML = `The Fed ran its assets down from ${tn(w.assets[pk])} in ${fmtM(D.weeks[pk])} to ${tn(w.assets[tr])} in ${fmtM(D.weeks[tr])}, ended QT on 1 December 2025 once reserves were judged merely "ample", and then bought about $200bn of Treasury bills to keep them there. Assets are ${tn(lastW("assets"))} today.`;
+  const ff = D.d.ff[iEnd];
+  $("#rateNote").innerHTML = `The Fed raised its target range to ${(ff - .25).toFixed(2)}–${ff.toFixed(2)}% on 16 September 2026, its first hike since 2023, with PCE inflation at 3.7%. On ${fmtD(days[iEnd])} the 10-year yield was ${D.d.y10[iEnd].toFixed(2)}% and the 2-year ${D.d.y2[iEnd].toFixed(2)}%.`;
+
+  const a = m.ann, better = a.spx[1].r > a.spx[-1].r;
+  $("#useBox").innerHTML = `<ol class="chan">
+  <li><b>Read the regime as a tilt, not a switch.</b> Since 2017 the S&amp;P 500 compounded at ${pct(a.spx[1].r)} a year in UP regimes and ${pct(a.spx[-1].r)} in DOWN regimes; Bitcoin at ${pct(a.btc[1].r)} and ${pct(a.btc[-1].r)}. ${better ? "Risk has paid better with liquidity rising, and the gap is widest in the most liquidity-sensitive assets." : "The split is not clean under this smoother, so do not lean on it alone."} The signal arrives one to two months after the turn, so use it to size exposure, not to time entries.</li>
+  <li><b>Now: ${up ? "UP" : "DOWN"}, but flat rather than falling.</b> Nobody is adding or draining at scale. That argues for neutral sizing in liquidity-sensitive positions (crypto beta, long-duration growth) rather than a defensive stance, and for not paying up for a liquidity rally that has no sponsor.</li>
+  <li><b>The next three months have a known shape.</b> Treasury cash gives back roughly $100bn into year-end and takes about $150bn out again by late January to March. Expect liquidity a little firmer in the second half of December and softer in Q1; a durable UP regime before Q2 needs the Fed to buy again.</li>
+  <li><b>Two things would change the picture.</b> Up: SOFR stuck above the rate on reserves and rising standing-repo use, followed by a restart of bill purchases. Down: a task-force plan for outright runoff or sales in early 2027, or Treasury cash held above $1tn. Either would show first in the contributions chart, then in the average.</li>
+  <li><b>Do not read rate cuts as liquidity.</b> Under this Fed, lower rates are more likely to come with a smaller balance sheet than with a larger one. Track the two separately.</li></ol>`;
+  $("#method").innerHTML = `Method. Net liquidity = total assets (WALCL) − Treasury General Account (WTREGEN) − reverse repos with others (WLRRAL − WLRRAFOIAL), Wednesday levels from the Federal Reserve's H.4.1 via FRED, latest ${fmtD(D.asof)}. Reverse repos with foreign official accounts ($${Math.round(lastW("rrp_foreign") * 1000)}bn) are not deducted, as in the standard definition. Moving averages are simple averages over trading days. Regime: UP once the average has risen more than ${BAND}% over ${K} trading days, DOWN once it has fallen more than ${BAND}%, otherwise unchanged. S&amp;P 500, Bitcoin, yields, SOFR and the rate on reserves from FRED. Built ${D.built}.`;
+}
+
+/* ---------- wiring ---------- */
+function press(id, key, attr) { const seg = $(id); const sync = () => seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset[attr] === S[key]))); seg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = +b.dataset[attr]; sync(); draw(); }); sync(); }
+function draw() { drawText(); drawMain(); drawRegimes(); drawCon(); drawPl(); drawR(); fit(); }
+function fit() { try { const fe = window.frameElement; if (fe) fe.style.height = (document.documentElement.scrollHeight + 8) + "px"; } catch (e) {} }
+press("#segN", "n", "n"); press("#segR", "r", "r"); press("#segW", "w", "w");
+draw();
+let lastW0 = window.innerWidth, t; window.addEventListener("resize", () => { if (window.innerWidth === lastW0) return; lastW0 = window.innerWidth; clearTimeout(t); t = setTimeout(draw, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+# LiquidityDashboard
+
+Net Liquidity dashboard, live at **zembihf.xyz → Research → Liquidity Dashboard**
+(direct: https://zembihf.xyz/research/liquidity/).
+
+Net liquidity = Fed total assets (WALCL) − Treasury General Account (WTREGEN) − overnight reverse
+repos with others (WLRRAL − WLRRAFOIAL). H.4.1 Wednesday levels from FRED, shown from 2017.
+
+## Files
+
+- `build.py` fetches the FRED series (no API key) and writes `dist/index.html` from `template.html`.
+- `template.html` is the whole page: layout, charts, regime logic and the commentary.
+- `deploy_site.py` uploads the page to S3 and, on first run, added the Research tab.
+- `dist/` is the last build that was published.
+
+## Weekly refresh
+
+The H.4.1 comes out on Thursday, about 16:30 New York time.
+
+```bash
+python3 build.py
+```
+
+```bash
+python3 deploy_site.py --dry-run
+```
+
+```bash
+python3 deploy_site.py
+```
+
+Deploy needs `boto3` and the `AWS_Key` / `AWS_Pass` variables. It backs up every file it overwrites
+under `veerock-site/backups/<UTC>-` and invalidates `/research/*`.
+
+The numbers and charts refresh from data. The policy commentary (the driver cards, the calendar, the
+Fed-stance and rates sections, and the Treasury cash targets of $850bn / $1.00tn) is written by hand
+in `template.html` as of 9 December 2026, before that day's FOMC decision. Update it after each FOMC
+meeting and each quarterly refunding.
+
+## Regime rule
+
+A regime is the direction of the moving average of net liquidity. The raw slope flips sign every few
+weeks at any length (56 / 46 / 39 flips since 2017 for SMA 100 / 150 / 200), because the data is
+weekly. So a turn is confirmed only when the average has moved more than 0.25% over 20 trading days
+against the old direction. With that hurdle:
+
+| Smoother | Regimes since 2017 | Shortest | Longest |
+|---|---|---|---|
+| SMA 100 (default) | 15 | 2.3 months | 1.8 years |
+| SMA 150 | 12 | 1.6 months | 2.4 years |
+| SMA 200 | 10 | 3.4 months | 2.4 years |
+
+SMA 100 is the default because it calls turns two to four months earlier than SMA 200. The page has
+a switch for all three.
+
+## Publish log
+
+- 2026-12-09 08:03 UTC: first publish. Page `research/liquidity/index.html`; Research chunk
+  `page-9c6ed5bb56e95d3e.js` → `page-d3dd9716db72b16c.js`; `research/index.html` and
+  `research/index.txt` repointed. Backups under `veerock-site/backups/20261209T080334Z-`. To undo the
+  tab, copy those two backups back and invalidate `/research/*`.
