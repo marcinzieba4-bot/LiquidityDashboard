@@ -35,7 +35,8 @@ under `veerock-site/backups/<UTC>-` and invalidates `/research/*`.
 The numbers and charts refresh from data. The policy commentary (the driver cards, the calendar, the
 Fed-stance and rates sections, and the Treasury cash targets of $850bn / $1.00tn) is written by hand
 in `template.html` as of 9 December 2026, before that day's FOMC decision. Update it after each FOMC
-meeting and each quarterly refunding.
+meeting and each quarterly refunding. The "What others are saying" section (outside forecasts,
+speculation and rumours, each tagged by how solid it is) is also hand-written and dated 9 December 2026.
 
 ## Regime rule
 
@@ -59,3 +60,5 @@ a switch for all three.
   `page-9c6ed5bb56e95d3e.js` → `page-d3dd9716db72b16c.js`; `research/index.html` and
   `research/index.txt` repointed. Backups under `veerock-site/backups/20261209T080334Z-`. To undo the
   tab, copy those two backups back and invalidate `/research/*`.
+- 2026-12-09 08:40 UTC: added "What others are saying" (SMBC, Goldman, NY Fed, independent analysts,
+  rumours) and the debt-ceiling scenario in the calendar and takeaways. Page only; tab unchanged.

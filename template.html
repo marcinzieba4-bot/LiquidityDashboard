@@ -79,6 +79,19 @@ tr.now td{background:var(--gold-soft);font-weight:600}
 .cal li b{font-weight:600}.cal li span{color:var(--ink2)}
 .eff{font-weight:600;white-space:nowrap}
 ol.chan{margin:0;padding-left:20px}ol.chan li{margin:0 0 9px;color:var(--ink2)}ol.chan li b{color:var(--ink)}
+.views{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:920px){.views{grid-template-columns:1fr 1fr}}
+.view{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:#fff}
+.view h3{margin-bottom:10px}
+.view ul{list-style:none;margin:0;padding:0}
+.view li{padding:9px 0;border-top:1px solid var(--rule);font-size:14px;color:var(--ink2)}
+.view li b{color:var(--ink)}
+.view q{font-style:italic}
+.tag2{display:inline-block;font:600 11px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:3px 6px;margin-right:6px;vertical-align:1px;border:1px solid var(--rule);color:var(--ink2);background:var(--panel)}
+.tag2.o{border-color:#bcd6f5;background:#eaf3fd;color:#1757ac}
+.tag2.r{border-color:#f3c9b3;background:#fdf0e9;color:#a3440f}
+.tag2.up{border-color:#b5e3d6;background:#e6f7f2;color:#00694f}
+.tag2.dn{border-color:#f3c9b3;background:#fdf0e9;color:#a3440f}
 .panel{background:var(--panel);border-radius:10px;padding:16px 18px}
 .panel th,.panel td{padding:7px 6px;font-size:13px}
 .foot{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px}
@@ -186,13 +199,45 @@ a{color:var(--gold)}
 </section>
 
 <section>
+  <h2>What others are saying: forecasts, speculation and rumours</h2>
+  <p class="sub">Collected on 9 December 2026. Each item carries a tag for how solid it is: <span class="tag2 o">Official</span> is a named Fed or Treasury source, <span class="tag2">Original note</span> was read at source, <span class="tag2">Reported</span> reached us through press summaries of a bank note, <span class="tag2 r">Unconfirmed</span> is speculation or rumour. The arrow is the direction for liquidity if the view is right.</p>
+  <div class="views">
+    <div class="view"><h3>Fed and street forecasts</h3><ul>
+      <li><span class="tag2 o">Official</span><b>Roberto Perli, New York Fed, 22 Sep 2026.</b> Bill purchases are paused, not ended: they are not on a preset course and will be adjusted to the system's need for cash. The desk was watching heavy bill issuance and a new survey of banks' reserve demand. <a href="https://investinglive.com/education/fed-bill-buying-is-paused-not-finished-what-the-ny-fed-s-perli-is-telling-markets/">Source</a></li>
+      <li><span class="tag2">Original note</span><span class="tag2 up">▲ Q1</span><b>SMBC Nikko, Joseph Abate, 2 Dec 2026.</b> Expects the Fed to restart bill purchases in December, with total purchases through mid-March of up to $200bn, absorbing a quarter or more of the $500bn of new bills due in Q1. Markets price SOFR 4–5bp over fed funds in January and February, under 2bp by April. The most positive call for Q1. <a href="https://www.smbcgroup.com/americas/getmedia/ec8dcc14-c0fc-4b77-9294-319c515bcf56/sofr_ffQ127.pdf">Source</a></li>
+      <li><span class="tag2">Reported</span><span class="tag2 up">▲ H1</span><span class="tag2 dn">▼ H2</span><b>Goldman Sachs, Isabella Rosenberg, 10 Nov 2026.</b> Reserves are about 11% of bank assets, only slightly above the 2019 trough: <q>just enough to make everything look normal, but not enough to withstand any unexpected shock.</q> Sees purchases of about $10bn a month through Q1 and $25bn from Q2 (about $255bn over 2027); the debt ceiling binding in Q1, most likely February, which eases funding while Treasury spends its cash; then a plunge in reserves and a jump in repo rates when the ceiling is lifted and the cash is rebuilt. Three more hikes to 4.25–4.50%, first cut December 2027. Its expected November restart of purchases did not happen. <a href="https://finance.biggo.com/news/da3ca2e8-7a8e-4c43-87b5-a3dec7e8a15f">Source</a></li>
+      <li><span class="tag2">Reported</span><b>Debt-ceiling timing.</b> The $41.1tn limit is expected to bind in February or March 2027 (Bipartisan Policy Center), with Treasury's cash and special measures lasting six to nine months. Run-out date estimates: Bank of America November 2027, Wrightson's Lou Crandall late 2027 or early 2028. <a href="https://stockanalysis.com/news/us-debt-limit-february-march-2027/">Source</a></li>
+    </ul></div>
+    <div class="view"><h3>Independent analysts</h3><ul>
+      <li><span class="tag2">Reported</span><span class="tag2 dn">▼ 2027</span><b>Michael Howell, CrossBorder Capital.</b> His global liquidity cycle peaked in the second half of 2025 near $189tn and the downswing runs through 2027, with a heavy wall of debt refinancing. These are interviews from early 2026; we found no later update. <a href="https://www.tftc.io/global-liquidity-peak-189-trillion-michael-howell-crossborder-capital">Source</a></li>
+      <li><span class="tag2">Original note</span><b>Jin, Market Architect, 23 Nov 2026.</b> The 2027 risk is not the level of reserves but Treasury rebuilding cash faster than dealers can finance it: <q>The Fed can create reserves. It cannot force banks to turn those reserves into funding lines for dealers.</q> <a href="https://marketarchitectcapitalresearch.substack.com/p/the-next-repo-spike-wont-look-like">Source</a></li>
+      <li><span class="tag2">Original note</span><span class="tag2 up">▲ Q1</span><b>Marty Gold, Au79 Macro, 7 Dec 2026.</b> Sees mounting pressure on the New York Fed to restart purchases in Q1 2027. Counts $64.8bn of standing-repo borrowing across 27 and 30 November and SOFR at 4.03% on 30 November against 3.90% on reserves. <a href="https://martyau79.substack.com/p/07dec2026-traditional-markets-and">Source</a></li>
+      <li><span class="tag2">Original note</span><b>Korea Invest Insights, 25 Nov 2026.</b> Scenario paths for bank reserves: about $2.82tn in April 2027 if the ceiling is raised early; about $3.3tn by summer if it binds in February; all paths back near $2.9tn in early 2028. Puts 75% odds on reserves being higher by end-2027, and argues the liquidity that lifts assets arrives with rate cuts in 2028. <a href="https://koreainvestinsights.substack.com/p/the-feds-last-hike-is-55-likely-by">Source</a></li>
+      <li><span class="tag2">Original note</span><b>Wolf Richter, Wolf Street, 3 Dec 2026.</b> Expects the task force to recommend more bills and fewer mortgages and long bonds, a change of mix rather than of size, with the FOMC hearing more from December or January. <a href="https://wolfstreet.com/2026/12/03/warsh-promised-regime-change-at-the-fed-here-is-the-obese-balance-sheet-that-needs-a-regime-change/">Source</a></li>
+    </ul></div>
+    <div class="view"><h3>Speculation and rumours</h3><ul>
+      <li><span class="tag2 r">Unconfirmed</span><span class="tag2 up">▲</span><b>Treasury lending its cash in repo.</b> Reported from the New York Fed's Treasury market conference in September: Treasury is said to be exploring placing part of its near-$1tn cash balance in private repo. No official was quoted and there is no size or timeline. If it happened, that cash would return to banks as reserves, a liquidity add that needs no Fed decision. <a href="https://finance.biggo.com/news/3cecfd00-870c-4689-b4b9-78279a2c8b84">Source</a></li>
+      <li><span class="tag2 r">Unconfirmed</span><span class="tag2 up">▲</span><b>A December restart of bill purchases.</b> SMBC expects it; one market newsletter treats a desk that stays at zero through year-end as the invalidation. The 9 December FOMC and the New York Fed's next purchase schedule are the test.</li>
+      <li><span class="tag2 r">Unconfirmed</span><b>The task-force outcome.</b> No leak has surfaced. Speculation centres on two routes: swapping mortgages for bills (neutral for the total), or cutting banks' demand for reserves through regulation so the balance sheet can shrink later, an idea Warsh has raised himself.</li>
+      <li><span class="tag2 r">Unconfirmed</span><span class="tag2 up">▲ then</span><span class="tag2 dn">▼</span><b>A long debt-ceiling standoff.</b> With Congress changing hands after the midterms, commentators expect the ceiling to be used as leverage. Goldman's estimate, as relayed, is that Treasury cash could fall by about $400bn during a standoff, before being rebuilt in a rush afterwards. <a href="https://www.cnbc.com/2026/11/04/democrats-trump-debt-ceiling-fight.html">Source</a></li>
+    </ul></div>
+    <div class="view" style="background:var(--gold-soft)"><h3>Where they agree, where they differ, and what it does to our view</h3><ul>
+      <li><b>Agree:</b> reserves are close to the floor; the Fed's next balance-sheet move is more likely to be buying bills than shrinking; and the debt ceiling makes the first half of 2027 better for liquidity, and the second half worse, than Treasury's published cash targets imply.</li>
+      <li><b>Differ:</b> on when and how much the Fed buys (SMBC up to $200bn by mid-March, Goldman about $10bn a month, the desk still at zero), and on whether the recent funding pressure is just heavy bill supply or true reserve scarcity.</li>
+      <li><b>Our scheduled-flow view (flat to lower in Q1) has two upside routes.</b> First, purchases on SMBC's scale would alone cover the gap that keeps the 100-day regime DOWN. Second, if the debt ceiling binds in February or March, Treasury cannot build cash to $1.00tn; its cash falls instead and liquidity rises through spring and summer.</li>
+      <li><b>The price of the second route is a sharp drain later,</b> when the ceiling is lifted and several hundred billion of cash is rebuilt in weeks. That, not Q1, is where the street locates the 2027 liquidity accident.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
   <h2>How to use this</h2>
   <div class="panel" id="useBox"></div>
 </section>
 
 <div class="foot">
   <p class="note" id="method"></p>
-  <p class="note">Policy sources: Federal Reserve FOMC statements, implementation notes and the 16 September 2026 press conference; Treasury quarterly refunding statement of 4 November 2026; reporting by CNBC (25 Sep 2026), Bloomberg (1 Jul 2026) and Wolf Street (13 Aug and 3 Dec 2026). Research only, not investment advice. Regime statistics are hindsight: the regime is only known after the average has turned.</p>
+  <p class="note">Policy sources (outside views are linked where quoted): Federal Reserve FOMC statements, implementation notes and the 16 September 2026 press conference; Treasury quarterly refunding statement of 4 November 2026; reporting by CNBC (25 Sep 2026), Bloomberg (1 Jul 2026) and Wolf Street (13 Aug and 3 Dec 2026). Research only, not investment advice. Regime statistics are hindsight: the regime is only known after the average has turned.</p>
 </div>
 </div>
 
@@ -373,13 +418,14 @@ function drawText() {
   const card = (c, t, v, body, dir) => `<div class="card"><div class="hd"><b><i class="dot" style="background:${c}"></i>${t}</b><span>${v}</span></div>${body}<p class="dir">${dir}</p></div>`;
   $("#cards").innerHTML =
     card("var(--c-sec)", "Fed assets", tn(lastW("assets"), 2), `<p>Flat. Bill purchases began in December 2025 at $40bn a month, were cut to $10bn in April and to zero from 14 August 2026. Mortgage runoff (about $15bn a month) is reinvested in bills, which now stand at $${Math.round(lastW("bills") * 1000)}bn.</p><p>Next: the balance-sheet task force reports in early 2027, with first readouts possible at the December or January meeting.</p>`, "Direction: flat now · risk skewed to a slow shrink in 2027 · turns up only on funding stress") +
-    card("var(--c-tga)", "Treasury cash (TGA)", tn(lastW("tga"), 3), `<p>The swing factor. Treasury's November refunding assumes $850bn at end-December, peaks near $1.025tn (±$50bn) in late January, and $1.00tn at end-March.</p><p>From today's level that is roughly ${bn(lastW("tga") - 0.85)} released into year-end, then about −$150bn drained again by end-March.</p>`, "Direction: adds liquidity into year-end · drains in Q1 · next targets at the early-February refunding") +
+    card("var(--c-tga)", "Treasury cash (TGA)", tn(lastW("tga"), 3), `<p>The swing factor. Treasury's November refunding assumes $850bn at end-December, peaks near $1.025tn (±$50bn) in late January, and $1.00tn at end-March.</p><p>From today's level that is roughly ${bn(lastW("tga") - 0.85)} released into year-end, then about −$150bn drained again by end-March. Those targets assume the debt ceiling does not bind; forecasters expect it to in February or March, which would send cash down instead.</p>`, "Direction: adds liquidity into year-end · drains in Q1 on Treasury's plan, adds if the debt ceiling binds") +
     card("var(--c-rrp)", "ON RRP", "$" + Math.round(lastW("rrp") * 1000) + "bn", `<p>Empty. Money funds moved about $2.5tn out of the facility into Treasury bills between 2023 and 2025, which is what kept net liquidity up through QT.</p><p>It can no longer add anything. It can only drain, briefly, at quarter- and year-ends when funds park cash overnight.</p>`, "Direction: no upside left · small year-end drain, reversed in January") +
     card("var(--c-oth)", "Reserves and funding stress", tn(lastW("reserves"), 2), `<p>Reserves are near the level at which the Fed ended QT. SOFR has averaged ${(sp[0] >= 0 ? "+" : "−") + Math.abs(sp[0]).toFixed(0)}bp against the rate on reserves over the last 20 days, versus ${(sp[1] >= 0 ? "+" : "−") + Math.abs(sp[1]).toFixed(0)}bp in the 40 days before; standing-repo use peaked at $42bn on 30 November.</p><p>A persistent positive spread is what would make the desk restart bill purchases.</p>`, "The trigger to watch: it is the fastest route to an UP turn");
   $("#cal").innerHTML = [
     ["9 Dec 2026", "FOMC decision", "Markets priced a hike to 4.00–4.25%. Watch for any word on the balance-sheet task force or on bill purchases.", "↕"],
     ["Late Dec", "Treasury cash falls toward $850bn", "Adds roughly $100bn; partly masked by the year-end jump in RRP and repo rates.", "▲"],
     ["Late Jan 2027", "TGA peaks near $1.025tn; FOMC meets", "Drain of about $150–175bn from the year-end low. First full discussion of the task-force work is possible.", "▼"],
+    ["Feb–Mar 2027", "Debt ceiling ($41.1tn) expected to bind", "Treasury would have to run its cash down instead of building it to $1.00tn: adds liquidity until the ceiling is lifted, then a sharp drain.", "▲"],
     ["Early Feb", "Treasury refunding", "New cash-balance targets and bill supply for the spring.", "↕"],
     ["Early 2027", "Balance-sheet task force reports", "Size and composition. A runoff plan would start a structural DOWN leg; a bills-only swap would not change the total.", "▼"],
     ["End-Mar", "TGA target $1.00tn", "Liquidity lower than at year-end unless Fed assets grow.", "▼"],
@@ -396,7 +442,8 @@ function drawText() {
   $("#useBox").innerHTML = `<ol class="chan">
   <li><b>Read the regime as a tilt, not a switch.</b> Since 2017 the S&amp;P 500 compounded at ${pct(a.spx[1].r)} a year in UP regimes and ${pct(a.spx[-1].r)} in DOWN regimes; Bitcoin at ${pct(a.btc[1].r)} and ${pct(a.btc[-1].r)}. ${better ? "Risk has paid better with liquidity rising, and the gap is widest in the most liquidity-sensitive assets." : "The split is not clean under this smoother, so do not lean on it alone."} The signal arrives one to two months after the turn, so use it to size exposure, not to time entries.</li>
   <li><b>Now: ${up ? "UP" : "DOWN"}, but flat rather than falling.</b> Nobody is adding or draining at scale. That argues for neutral sizing in liquidity-sensitive positions (crypto beta, long-duration growth) rather than a defensive stance, and for not paying up for a liquidity rally that has no sponsor.</li>
-  <li><b>The next three months have a known shape.</b> Treasury cash gives back roughly $100bn into year-end and takes about $150bn out again by late January to March. Expect liquidity a little firmer in the second half of December and softer in Q1; a durable UP regime before Q2 needs the Fed to buy again.</li>
+  <li><b>The next three months have a known shape.</b> Treasury cash gives back roughly $100bn into year-end and takes about $150bn out again by late January to March. On those flows liquidity is a little firmer in late December and softer in Q1. Two things can override that, and outside forecasters expect at least one of them: the Fed restarting bill purchases (SMBC sees up to $200bn by mid-March) and the debt ceiling binding in February or March, which forces Treasury cash down. Either would turn the regime UP in the first half of 2027.</li>
+  <li><b>Mind the second half of 2027.</b> A debt-ceiling drawdown is borrowed liquidity: when the ceiling is lifted the cash is rebuilt quickly and reserves fall hard. If the regime turns UP on that basis, plan to cut exposure into the resolution rather than after it.</li>
   <li><b>Two things would change the picture.</b> Up: SOFR stuck above the rate on reserves and rising standing-repo use, followed by a restart of bill purchases. Down: a task-force plan for outright runoff or sales in early 2027, or Treasury cash held above $1tn. Either would show first in the contributions chart, then in the average.</li>
   <li><b>Do not read rate cuts as liquidity.</b> Under this Fed, lower rates are more likely to come with a smaller balance sheet than with a larger one. Track the two separately.</li></ol>`;
   $("#method").innerHTML = `Method. Net liquidity = total assets (WALCL) − Treasury General Account (WTREGEN) − reverse repos with others (WLRRAL − WLRRAFOIAL), Wednesday levels from the Federal Reserve's H.4.1 via FRED, latest ${fmtD(D.asof)}. Reverse repos with foreign official accounts ($${Math.round(lastW("rrp_foreign") * 1000)}bn) are not deducted, as in the standard definition. Moving averages are simple averages over trading days. Regime: UP once the average has risen more than ${BAND}% over ${K} trading days, DOWN once it has fallen more than ${BAND}%, otherwise unchanged. S&amp;P 500, Bitcoin, yields, SOFR and the rate on reserves from FRED. Built ${D.built}.`;
