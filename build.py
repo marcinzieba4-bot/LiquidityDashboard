@@ -2,7 +2,7 @@
 
     python3 build.py            # fetch FRED, write dist/index.html and dist/data.json
 
-Net liquidity = Fed total assets (WALCL) - Treasury General Account (WTREGEN)
+Net liquidity = Fed total assets (WALCL) - Treasury General Account (WDTGAL, Wednesday level)
                 - overnight reverse repos with others (WLRRAL - WLRRAFOIAL).
 All three are H.4.1 Wednesday levels. They are forward-filled onto business days so
 that the moving averages (100/150/200) are counted in trading days. The regime logic
@@ -27,8 +27,8 @@ START = "2015-06-01"          # enough history for a 200-day average by 2017
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}&cosd=" + START
 
 WEEKLY = {                    # H.4.1 Wednesday levels, $ million
-    "assets": "WALCL", "tga": "WTREGEN", "rrp_all": "WLRRAL", "rrp_foreign": "WLRRAFOIAL",
-    "treasuries": "TREAST", "mbs": "WSHOMCB", "bills": "WSHOBL", "reserves": "WRESBAL",
+    "assets": "WALCL", "tga": "WDTGAL", "rrp_all": "WLRRAL", "rrp_foreign": "WLRRAFOIAL",
+    "treasuries": "TREAST", "mbs": "WSHOMCB", "bills": "WSHOBL", "reserves": "WRBWFRBL",
     "currency": "WCURCIR",
 }
 DAILY = {"spx": "SP500", "btc": "CBBTCUSD", "ff_upper": "DFEDTARU", "y10": "DGS10",
@@ -62,6 +62,27 @@ def fred(series):
     return pd.Series(d.v.astype(float).values, index=pd.to_datetime(d.d)).dropna()
 
 
+DTS = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance"
+       "?filter=record_date:gt:{}&fields=record_date,account_type,open_today_bal&page%5Bsize%5D=500")
+
+
+def nowcast(asof, last_rrp):
+    """Daily estimate for the days after the last H.4.1: Treasury cash from the Daily Treasury Statement
+    (closing balance) and ON RRP from the New York Fed (FRED RRPONTSYD). Returns ([], [], []) on failure."""
+    try:
+        raw = subprocess.run(["curl", "-sS", "--fail", "-m", "90", DTS.format(asof.strftime("%Y-%m-%d"))],
+                             capture_output=True, text=True, check=True).stdout
+        tga = {r["record_date"]: float(r["open_today_bal"]) / 1e6 for r in json.loads(raw)["data"]
+               if "Closing Balance" in r["account_type"]}
+        rrp = fred("RRPONTSYD") / 1e3                                   # $bn -> $tn
+    except Exception as e:                                             # the page still builds from the H.4.1
+        print("no daily estimate:", e)
+        return [], [], []
+    dates = sorted(tga)
+    r = [float(rrp[:d].iloc[-1]) if len(rrp[:d]) else last_rrp for d in dates]
+    return dates, [round(tga[d], 4) for d in dates], [round(x, 4) for x in r]
+
+
 def main():
     w = pd.DataFrame({k: fred(v) for k, v in WEEKLY.items()}).dropna(subset=["assets", "tga", "rrp_all"]) / 1e6  # $tn
     w["rrp"] = w.rrp_all - w.rrp_foreign.fillna(0)
@@ -69,7 +90,8 @@ def main():
     w["other"] = w.assets - w.sec                   # lending, repo, swaps, agency debt, premiums, other
     w["nl"] = w.assets - w.tga - w.rrp
 
-    days = pd.bdate_range(w.index[0], w.index[-1])
+    n_dates, n_tga, n_rrp = nowcast(w.index[-1], float(w.rrp.iloc[-1]))
+    days = pd.bdate_range(w.index[0], n_dates[-1] if n_dates else w.index[-1])
     dly = pd.DataFrame({k: fred(v) for k, v in DAILY.items()})
     dly = dly.reindex(dly.index.union(days)).ffill().reindex(days)
 
@@ -82,6 +104,7 @@ def main():
         "weeks": [d.strftime("%Y-%m-%d") for d in w.index],
         "w": {k: arr(w[k], 4) for k in ["assets", "tga", "rrp", "rrp_foreign", "sec", "other", "nl",
                                          "treasuries", "mbs", "bills", "reserves", "currency"]},
+        "now": {"dates": n_dates, "tga": n_tga, "rrp": n_rrp},
         "day0": days[0].strftime("%Y-%m-%d"),
         "days": [d.strftime("%Y-%m-%d") for d in days],
         "d": {"spx": arr(dly.spx, 2), "btc": arr(dly.btc, 0), "ff": arr(dly.ff_upper, 2), "y10": arr(dly.y10, 2),

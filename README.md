@@ -3,8 +3,12 @@
 Net Liquidity dashboard, live at **zembihf.xyz → Research → Liquidity Dashboard**
 (direct: https://zembihf.xyz/research/liquidity/).
 
-Net liquidity = Fed total assets (WALCL) − Treasury General Account (WTREGEN) − overnight reverse
+Net liquidity = Fed total assets (WALCL) − Treasury General Account (WDTGAL, Wednesday level) − overnight reverse
 repos with others (WLRRAL − WLRRAFOIAL). H.4.1 Wednesday levels from FRED, shown from 2017.
+
+Between H.4.1 releases the page adds a daily estimate: Fed assets held at the last Wednesday level,
+Treasury cash from the Daily Treasury Statement (fiscaldata.treasury.gov), ON RRP from FRED. So a
+rebuild on any day moves the page forward, not only on Thursdays.
 
 ## Files
 
@@ -42,15 +46,15 @@ speculation and rumours, each tagged by how solid it is) is also hand-written: c
 ## Regime rule
 
 A regime is the direction of the moving average of net liquidity. The raw slope flips sign every few
-weeks at any length (56 / 46 / 39 flips since 2017 for SMA 100 / 150 / 200), because the data is
+weeks at any length (62 / 48 / 51 flips since 2017 for SMA 100 / 150 / 200), because the data is
 weekly. So a turn is confirmed only when the average has moved more than 0.25% over 20 trading days
 against the old direction. With that hurdle:
 
 | Smoother | Regimes since 2017 | Shortest | Longest |
 |---|---|---|---|
-| SMA 100 (default) | 15 | 2.3 months | 1.8 years |
-| SMA 150 | 12 | 1.6 months | 2.4 years |
-| SMA 200 | 10 | 3.4 months | 2.4 years |
+| SMA 100 (default) | 15 | 2.1 months | 1.9 years |
+| SMA 150 | 12 | 1.6 months | 2.3 years |
+| SMA 200 | 10 | 3.4 months | 2.2 years |
 
 SMA 100 is the default because it calls turns two to four months earlier than SMA 200. The page has
 a switch for all three.
@@ -65,3 +69,6 @@ a switch for all three.
   rumours) and the debt-ceiling scenario in the calendar and takeaways. Page only; tab unchanged.
 - 2026-12-16: weekly refresh. H.4.1 to 9 Dec (net liquidity $5.875tn). Commentary updated for the hike
   to 4.00–4.25% and the restart of bill purchases ($10bn, 14 Dec–14 Jan). `build.py` now downloads with curl.
+- 2026-12-16 (second publish): Treasury cash switched from the weekly average (WTREGEN) to the
+  Wednesday level (WDTGAL) to match the other series, reserves likewise (WRBWFRBL); added the daily
+  estimate after the last H.4.1 (to 14 Dec at this build).
