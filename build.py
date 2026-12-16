@@ -13,7 +13,9 @@ No API key is needed: the series come from FRED's public CSV endpoint.
 import io
 import json
 import os
+import subprocess
 import sys
+import time
 import urllib.request
 from datetime import datetime, timezone
 
@@ -38,8 +40,21 @@ def fred(series):
     if "--cached" in sys.argv and os.path.exists(cache):
         raw = open(cache).read()
     else:
-        req = urllib.request.Request(URL.format(series), headers={"User-Agent": "liquidity-dashboard"})
-        raw = urllib.request.urlopen(req, timeout=90).read().decode()
+        raw = ""
+        for attempt in range(5):                      # FRED drops connections now and then
+            try:                                      # curl first: it follows the system proxy settings
+                raw = subprocess.run(["curl", "-sS", "--fail", "-m", "90", URL.format(series)],
+                                     capture_output=True, text=True, check=True).stdout
+            except Exception:
+                try:
+                    req = urllib.request.Request(URL.format(series), headers={"User-Agent": "liquidity-dashboard"})
+                    raw = urllib.request.urlopen(req, timeout=90).read().decode()
+                except Exception:
+                    raw = ""
+            if raw.startswith("observation_date"):
+                break
+            time.sleep(3 * (attempt + 1))
+        assert raw.startswith("observation_date"), "FRED download failed for " + series
         os.makedirs(os.path.dirname(cache), exist_ok=True)
         open(cache, "w").write(raw)
     d = pd.read_csv(io.StringIO(raw), na_values=".")

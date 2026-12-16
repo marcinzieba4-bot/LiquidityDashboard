@@ -8,7 +8,7 @@ repos with others (WLRRAL − WLRRAFOIAL). H.4.1 Wednesday levels from FRED, sho
 
 ## Files
 
-- `build.py` fetches the FRED series (no API key) and writes `dist/index.html` from `template.html`.
+- `build.py` fetches the FRED series with curl (no API key; Python's own downloader is refused here) and writes `dist/index.html` from `template.html`.
 - `template.html` is the whole page: layout, charts, regime logic and the commentary.
 - `deploy_site.py` uploads the page to S3 and, on first run, added the Research tab.
 - `dist/` is the last build that was published.
@@ -34,9 +34,10 @@ under `veerock-site/backups/<UTC>-` and invalidates `/research/*`.
 
 The numbers and charts refresh from data. The policy commentary (the driver cards, the calendar, the
 Fed-stance and rates sections, and the Treasury cash targets of $850bn / $1.00tn) is written by hand
-in `template.html` as of 9 December 2026, before that day's FOMC decision. Update it after each FOMC
+in `template.html` as of 16 December 2026 (after the 9 December hike and the 14 December restart of
+bill purchases). Update it after each FOMC
 meeting and each quarterly refunding. The "What others are saying" section (outside forecasts,
-speculation and rumours, each tagged by how solid it is) is also hand-written and dated 9 December 2026.
+speculation and rumours, each tagged by how solid it is) is also hand-written: collected 9 December 2026, checked against events on 16 December.
 
 ## Regime rule
 
@@ -62,3 +63,5 @@ a switch for all three.
   tab, copy those two backups back and invalidate `/research/*`.
 - 2026-12-09 08:40 UTC: added "What others are saying" (SMBC, Goldman, NY Fed, independent analysts,
   rumours) and the debt-ceiling scenario in the calendar and takeaways. Page only; tab unchanged.
+- 2026-12-16: weekly refresh. H.4.1 to 9 Dec (net liquidity $5.875tn). Commentary updated for the hike
+  to 4.00–4.25% and the restart of bill purchases ($10bn, 14 Dec–14 Jan). `build.py` now downloads with curl.
