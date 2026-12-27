@@ -16,7 +16,7 @@ rebuild on any day moves the page forward, not only on Thursdays.
 - `template.html` is the whole page: layout, charts, regime logic and the commentary.
 - `deploy_site.py` uploads the page to S3 and, on first run, added the Research tab.
 - `dist/` is the last build that was published.
-- `archive/` holds past editions rebuilt without look-ahead, starting with 2018 (every second week). See `archive/README.md`. Not published on the site.
+- `archive/` holds past editions rebuilt without look-ahead, 2018 and 2019 (every second week). See `archive/README.md`. Not published on the site.
 
 ## Weekly refresh
 

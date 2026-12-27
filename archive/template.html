@@ -351,7 +351,7 @@ function drawCon() {
     el(g.svg, "text", { x: pos ? mid + wd + 6 : mid - wd - 6, y: yy + 32, "text-anchor": pos ? "start" : "end", class: "lab" }, bn(it[1])); });
   $("#conNowT").textContent = `Latest ${w} weeks, to ${fmtD(W[j1])}`;
   const big = COMP.map((c, k) => [c[1], L.v[k]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
-  $("#conNote").innerHTML = `Biggest single mover: <b>${big[0]}</b> (${bn(big[1])}). Since 2014 the large swings came from Treasury cash and from quarter-end surges in the ON RRP. Fed securities added until QE ended in October 2014, were flat for three years, and have been shrinking since runoff began in October 2017.`;
+  $("#conNote").innerHTML = `Biggest single mover: <b>${big[0]}</b> (${bn(big[1])}). Since 2014 the large swings came from Treasury cash and from quarter-end surges in the ON RRP. {{CON_NOTE}}`;
 }
 
 /* ---------- simple multi-line chart ---------- */

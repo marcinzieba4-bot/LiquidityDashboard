@@ -1,6 +1,6 @@
 """Build point-in-time editions of the Net Liquidity dashboard.
 
-    python3 archive/build_archive.py 2018          # writes archive/2018/*.html and archive/2018/index.html
+    python3 archive/build_archive.py 2019          # writes archive/2019/*.html and archive/2019/index.html
 
 Each edition is the live page as it would have been written on the evening of an H.4.1 release: the same
 layout and the same regime model, fed only with data and facts already published that evening.
@@ -121,16 +121,18 @@ class Edition:
     # numbers ----------------------------------------------------------
     def _flow(self):
         """Scheduled flows to the next quarter-end at least 14 days away: Treasury's published cash target,
-        runoff at the published caps, ON RRP back to its 13-week median."""
+        runoff at the published caps (or bill purchases at the published pace, a negative cap), ON RRP back to its
+        13-week median. Repo loans to dealers stay at today's size."""
         a = date.fromisoformat(self.asof)
         q = min(t for k, t, _ in self.notes.CASH_TARGETS
                 if k <= self.pub and (date.fromisoformat(t) - date.fromisoformat(self.pub)).days >= 14)
         target = self.latest([(k, x) for k, t, x in self.notes.CASH_TARGETS if t == q]) / 1000
         end = date.fromisoformat(q)
         wed = end - timedelta(days=(end.weekday() - 2) % 7)            # last H.4.1 Wednesday of the quarter
+        caps = [(s, c) for k, s, c in self.notes.CAPS if k <= self.pub]  # (known, from, $bn a month): the plan as published by then
         run, d = 0.0, a + timedelta(days=1)
         while d <= wed:
-            cap = max((s, c) for s, c in self.notes.CAPS if s <= d.isoformat())[1]
+            cap = max((s, c) for s, c in caps if s <= d.isoformat())[1]
             n = ((d.replace(day=28) + timedelta(days=4)).replace(day=1) - d.replace(day=1)).days
             run += cap / n
             d += timedelta(days=1)
@@ -146,7 +148,7 @@ class Edition:
 
     def _values(self):
         h, m, r, v = self.h, self.m, self.h.iloc[-1], {}
-        for k in ("nl", "assets", "tga", "rrp", "reserves", "sec", "treasuries", "mbs", "other"):
+        for k in ("nl", "assets", "tga", "rrp", "reserves", "sec", "treasuries", "mbs", "other", "repo", "bills"):
             x = h[k]
             v[k] = tn(x.iloc[-1]) if x.iloc[-1] >= 1 else bn(x.iloc[-1], False)
             v[k + "3"] = tn(x.iloc[-1], 3)
@@ -154,6 +156,7 @@ class Edition:
                 c = x.iloc[-1] - x.iloc[-1 - w]
                 v[f"{k}_{w}w"], v[f"{k}_{w}w_abs"] = bn(c), bn(c, False)
             v[k + "_qt"] = bn(x.iloc[-1] - x[:"2017-10-04"].iloc[-1], False)   # since runoff began
+        v["assets_lo"] = bn(r.assets - h.assets.iloc[-53:].min(), False)          # above the low of the last year
         v["rrp_left"] = v["rrp"] if v["rrp"] != "$0bn" else "almost nothing"
         v["rrp_med"] = bn(h.rrp.iloc[-13:].median(), False)
         v["res_pct"] = f"{(1 - r.reserves / h.reserves[START:].max()) * 100:.0f}%"
@@ -161,7 +164,7 @@ class Edition:
         for k in ("y10", "y2"):
             v[k] = f"{last(k).iloc[-1]:.2f}%"
         v["y10_13w"] = bp((last("y10").iloc[-1] - last("y10").iloc[-64]) * 100)
-        v["curve"] = f"{(last('y10').iloc[-1] - last('y2').iloc[-1]) * 100:.0f}bp"
+        v["curve"] = f"{(last('y10').iloc[-1] - last('y2').iloc[-1]) * 100:.0f}bp".replace("-", "−")
         s = last("spx")
         hi = s.iloc[-252:]
         v["spx"] = f"{s.iloc[-1]:,.0f}"
@@ -199,14 +202,14 @@ class Edition:
 
     def use_now(self, extra):
         r = self.reg
-        ups = [str(n) for n in SMAS if r[n]["up"]]
         head = "UP" if r[100]["up"] else "DOWN"
+        behind = [str(n) for n in SMAS if r[n]["up"] != r[100]["up"]]
         if self.tilt == "above neutral":
             t = "Now: UP on all three averages.</b> The rule says <b>above-neutral size</b> in liquidity-sensitive positions (crypto beta, long-duration growth)."
         elif self.tilt == "below neutral":
             t = "Now: DOWN on all three averages.</b> The rule says <b>below-neutral size</b> in liquidity-sensitive positions (crypto beta, long-duration growth), and no paying up for a rally that liquidity does not support."
         else:
-            t = f"Now: {head} on the 100-day average, but the three do not agree</b> (SMA {' and '.join(ups)} still UP). The rule says <b>neutral size</b> in liquidity-sensitive positions (crypto beta, long-duration growth) until they line up."
+            t = f"Now: {head} on the 100-day average, but the three do not agree</b> (SMA {' and '.join(behind)} still {'DOWN' if r[100]['up'] else 'UP'}). The rule says <b>neutral size</b> in liquidity-sensitive positions (crypto beta, long-duration growth) until they line up."
         return "<b>" + t + " " + self.cite(extra)
 
     def use_shape(self, extra):
@@ -218,15 +221,17 @@ class Edition:
         thin = ", inside the hurdle" if now == then and abs(chg) < BAND else ", so already fading again" if now != then and (chg > 0) != then else ""
         out = (f"the 100-day regime would {'stay' if now == then else 'turn'} <b>{'UP' if then else 'DOWN'}</b>{'' if now == then or not thin else ' on the way'}"
                f" (average {pct(chg / 100, 2)} over its last {K} days{thin})")
+        fed = (f"Runoff at the caps takes up to {v['f_run']} more." if f["run"] >= .0005 else "The runoff is over, so Fed assets are taken as flat." if f["run"] > -.0005 else
+               f"Bill purchases at the announced pace add about {v['f_run']}; repo loans are taken as staying at {v['repo']}.")
         return (f"<b>The next {f['weeks']} weeks have a known shape.</b> Treasury aims for {v['target']} of cash at {v['q_end']} against {v['tga']} now, which {verb} {v['f_tga']}. "
-                f"Runoff at the caps takes up to {v['f_run']} more.{rrp} On those flows alone net liquidity would be about <b>{v['f_nl']}</b> by {v['q_end']} ({v['f_dnl']}), and {out}. " + self.cite(extra))
+                f"{fed}{rrp} On those flows alone net liquidity would be about <b>{v['f_nl']}</b> by {v['q_end']} ({v['f_dnl']}), and {out}. " + self.cite(extra))
 
     # page -----------------------------------------------------------------
     def calendar(self):
         out, seen = [], {}
         end = (date.fromisoformat(self.pub) + timedelta(days=105)).isoformat()
         for e in self.notes.EVENTS:
-            if e["known"] <= self.pub < e["on"] <= end and (e["key"] not in seen or seen[e["key"]]["known"] < e["known"]):
+            if e["known"] <= self.pub <= e.get("until", "9999") and self.pub < e["on"] <= end and (e["key"] not in seen or seen[e["key"]]["known"] < e["known"]):
                 seen[e["key"]] = e
         for q in sorted({t for k, t, _ in self.notes.CASH_TARGETS if k <= self.pub < t <= end}):
             x = self.latest([(k, x) for k, t, x in self.notes.CASH_TARGETS if t == q]) / 1000
@@ -290,7 +295,7 @@ class Edition:
         slots = {"DATE_LONG": day(self.pub, names=LONG), "ASOF_LONG": date.fromisoformat(close).strftime("%A ") + day(close, False, LONG), "NAV": nav,
                  "POLICY_ASOF": self.block("policy_asof"), "CARDS": self.cards(), "PLUMB_NOTE": self.block("plumbing"), "CAL": self.calendar(),
                  "STANCE_H": self.block("stance_h"), "STANCE": "".join(f"<p>{self.block(b)}</p>" for b in ("stance1", "stance2", "stance3")),
-                 "RATE_NOTE": self.block("rate_note"), "CHAN": "".join(f"\n    <li>{self.block('ch%d' % i)}</li>" for i in range(1, 7)) + "\n  ",
+                 "RATE_NOTE": self.block("rate_note"), "CON_NOTE": self.block("con_note"), "CHAN": "".join(f"\n    <li>{self.block('ch%d' % i)}</li>" for i in range(1, 7)) + "\n  ",
                  "VIEWS_SUB": self.block("views_sub"), "VIEWS": self.views()}
         slots["SOURCES"] = "; ".join(f'<a href="{html.escape(u)}">{l}</a> ({day(k)})' for k, l, u in sorted(self.used.values()))
         t = open(os.path.join(HERE, "template.html")).read()
@@ -350,7 +355,9 @@ def index_page(year, eds, h, m, notes):
     trend = [(o["e"].h.nl.iloc[-1] - o["e"].h.nl.iloc[-14]) / 13 * o["e"].flow["weeks"] for o in out]    # benchmark: last 13 weeks repeat
     med = lambda guess: float(np.median([abs(o["act"] - g) for o, g in zip(out, guess)]))
     st = "".join(f'<tr><td>{t}</td><td>{v[0]}</td>' + "".join(f'<td class="{cls(x)}">{pct(x, 1)}</td>' for x in v[1:]) + "</tr>" for t, v in stats.items() if v[0])
-    summary = dict(stats=stats, hits=sum(o["dir"] for o in out), regs=sum(o["reg"] for o in out), n=len(out), down=sum(o["act"] < 0 for o in out),
+    down = sum(o["act"] < 0 for o in out)
+    easy = ", so this is an easy test" if max(down, len(out) - down) >= .8 * len(out) else ""
+    summary = dict(stats=stats, hits=sum(o["dir"] for o in out), regs=sum(o["reg"] for o in out), n=len(out), down=down,
                    med=med([o["e"].flow["dnl"] for o in out]), med_trend=med(trend), med_none=med([0] * len(out)), last=out[-1])
     body = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -367,9 +374,9 @@ def index_page(year, eds, h, m, notes):
 <p class="sub">Each opens the full page of that evening. Net liquidity is the H.4.1 level published that day; the change is over two weeks. The tilt is mechanical: above neutral when all three averages are UP, below neutral when all three are DOWN, otherwise neutral.</p>
 <div class="scroll"><table><thead><tr><th>Edition</th><th>Net liquidity</th><th>Two weeks</th><th>SMA 100</th><th>SMA 150</th><th>SMA 200</th><th>Tilt</th><th style="text-align:left">The read at the time</th></tr></thead><tbody>{rows}</tbody></table></div></section>
 <section><h2>How the calls turned out</h2>
-<p class="sub"><b>This part uses data from after each edition</b> and appears nowhere in the editions themselves. Returns run from the first close after publication to the first close after the next edition (two weeks) or 13 weeks later. The flow forecast is the page's own "known shape" arithmetic: Treasury's cash target, runoff at the caps, ON RRP at its median, measured at the last Wednesday of the quarter.</p>
+<p class="sub"><b>This part uses data from after each edition</b> and appears nowhere in the editions themselves. Returns run from the first close after publication to the first close after the next edition (two weeks) or 13 weeks later. The flow forecast is the page's own "known shape" arithmetic: {notes.INDEX_FLOW}, measured at the last Wednesday of the quarter.</p>
 <div class="panel"><h3>Returns by tilt</h3><div class="scroll"><table><thead><tr><th>Tilt</th><th>Editions</th><th>S&amp;P 500<small>two-week returns, compounded</small></th><th>Bitcoin<small>two-week returns, compounded</small></th><th>S&amp;P 500<small>average over 13 weeks</small></th><th>Bitcoin<small>average over 13 weeks</small></th></tr></thead><tbody>{st}</tbody></table></div></div>
-<div class="panel" style="margin-top:14px"><h3>Scheduled-flow forecast of net liquidity, to the end of the quarter</h3><div class="scroll"><table><tbody><tr><td>Typical miss (median) of the forecast</td><td>{bn(summary["med"], False)}</td></tr><tr><td>Same, if you had assumed the last 13 weeks repeat</td><td>{bn(summary["med_trend"], False)}</td></tr><tr><td>Same, if you had assumed no change</td><td>{bn(summary["med_none"], False)}</td></tr><tr><td>Direction right (net liquidity fell in {summary["down"]} of {summary["n"]} cases, so this is an easy test)</td><td>{summary["hits"]} of {summary["n"]}</td></tr><tr><td>100-day regime at quarter-end right</td><td>{summary["regs"]} of {summary["n"]}</td></tr></tbody></table></div></div>
+<div class="panel" style="margin-top:14px"><h3>Scheduled-flow forecast of net liquidity, to the end of the quarter</h3><div class="scroll"><table><tbody><tr><td>Typical miss (median) of the forecast</td><td>{bn(summary["med"], False)}</td></tr><tr><td>Same, if you had assumed the last 13 weeks repeat</td><td>{bn(summary["med_trend"], False)}</td></tr><tr><td>Same, if you had assumed no change</td><td>{bn(summary["med_none"], False)}</td></tr><tr><td>Direction right (net liquidity fell in {summary["down"]} of {summary["n"]} cases{easy})</td><td>{summary["hits"]} of {summary["n"]}</td></tr><tr><td>100-day regime at quarter-end right</td><td>{summary["regs"]} of {summary["n"]}</td></tr></tbody></table></div></div>
 <div class="scroll" style="margin-top:18px"><table><thead><tr><th>Edition</th><th>Tilt</th><th>S&amp;P 500<small>2 weeks</small></th><th>S&amp;P 500<small>13 weeks</small></th><th>Bitcoin<small>2 weeks</small></th><th>Bitcoin<small>13 weeks</small></th><th>Forecast to</th><th>Forecast<small>change in net liquidity</small></th><th>Actual</th><th>Direction<small>right?</small></th><th>Regime<small>right?</small></th></tr></thead><tbody>{score}</tbody></table></div>
 <p class="note" style="margin-top:8px">{notes.INDEX_NOTE}</p></section>
 <div class="foot"><p class="note">Research only, not investment advice. One year is a small sample.</p></div>
@@ -397,4 +404,4 @@ def main(year):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "2018")
+    main(sys.argv[1] if len(sys.argv) > 1 else "2019")

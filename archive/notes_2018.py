@@ -81,7 +81,7 @@ CASH_TARGETS = [
     ("2018-04-30", "2018-06-30", 360), ("2018-04-30", "2018-09-30", 350), ("2018-07-30", "2018-09-30", 350), ("2018-07-30", "2018-12-31", 390),
     ("2018-10-29", "2018-12-31", 410), ("2018-10-29", "2019-03-31", 320)]
 # monthly runoff caps in $bn from each date; the whole path was published on 14 June 2017
-CAPS = [("2017-10-01", 10), ("2018-01-01", 20), ("2018-04-01", 30), ("2018-07-01", 40), ("2018-10-01", 50)]
+CAPS = [("2017-06-14", "2017-10-01", 10), ("2017-06-14", "2018-01-01", 20), ("2017-06-14", "2018-04-01", 30), ("2017-06-14", "2018-07-01", 40), ("2017-06-14", "2018-10-01", 50)]
 # first-published figures (ALFRED vintages): headline and core PCE inflation, % y/y, and the month they refer to
 PCE = [("2017-12-22", ("1.8", "1.5", "November")), ("2018-01-29", ("1.7", "1.5", "December")), ("2018-03-01", ("1.7", "1.5", "January")),
        ("2018-03-29", ("1.8", "1.6", "February")), ("2018-04-30", ("2.0", "1.9", "March")), ("2018-05-31", ("2.0", "1.8", "April")),
@@ -229,6 +229,8 @@ BLOCKS["reserves"] = [
                     "SOFR has averaged {si} against IOER over the last ten days, the widest since it was first published. Powell blames very large bill supply [[press_dec]].",
                     "The trigger to watch: how far repo rates jump over year-end, and whether they come back"]),
 ]
+
+BLOCKS["con_note"] = [("2018-01-03", "Fed securities added until QE ended in October 2014, were flat for three years, and have been shrinking since runoff began in October 2017.")]
 
 BLOCKS["plumbing"] = [("2018-01-03", "In 2014–17 the ON RRP held idle money-fund cash and gave it back when bill supply rose. The closer it gets to zero, the more a rise in Treasury cash or a fall in Fed assets comes straight out of bank reserves.")]
 
@@ -659,5 +661,6 @@ def index_lessons(s, pct, bn):
     ]
 
 
+INDEX_FLOW = "Treasury's cash target, runoff at the caps, ON RRP at its median"
 INDEX_NOTE = ("“Two weeks” for the last edition runs to 4 January 2019. Two things in this archive do come from later: the regime settings (average lengths, hurdle, 20-day window), which are those of the live dashboard, "
               "and the choice of which outside views to quote, which was made in 2026 from pieces dated at the time.")
