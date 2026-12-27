@@ -1,6 +1,6 @@
 """Build point-in-time editions of the Net Liquidity dashboard.
 
-    python3 archive/build_archive.py 2019          # writes archive/2019/*.html and archive/2019/index.html
+    python3 archive/build_archive.py 2019          # writes archive/2019/*.html, archive/2019/index.html and dist/archive.html
 
 Each edition is the live page as it would have been written on the evening of an H.4.1 release: the same
 layout and the same regime model, fed only with data and facts already published that evening.
@@ -380,9 +380,35 @@ def index_page(year, eds, h, m, notes):
 <div class="scroll" style="margin-top:18px"><table><thead><tr><th>Edition</th><th>Tilt</th><th>S&amp;P 500<small>2 weeks</small></th><th>S&amp;P 500<small>13 weeks</small></th><th>Bitcoin<small>2 weeks</small></th><th>Bitcoin<small>13 weeks</small></th><th>Forecast to</th><th>Forecast<small>change in net liquidity</small></th><th>Actual</th><th>Direction<small>right?</small></th><th>Regime<small>right?</small></th></tr></thead><tbody>{score}</tbody></table></div>
 <p class="note" style="margin-top:8px">{notes.INDEX_NOTE}</p></section>
 <div class="foot"><p class="note">Research only, not investment advice. One year is a small sample.</p></div>
-</div></body></html>
+</div>
+<script>
+/* Inside the site's Research tab (an iframe): open links in a new browser tab, fit the frame to this page. */
+try {{ const f = window.frameElement; if (f) {{ document.head.append(Object.assign(document.createElement("base"), {{target: "_blank"}}));
+  addEventListener("load", () => {{ f.style.height = document.querySelector(".wrap").offsetHeight + "px"; }}); }} }} catch (e) {{}}
+</script></body></html>
 """
     return body, summary
+
+
+def list_page():
+    """dist/archive.html: every edition under its year and month. The Archives button of the site's Research tab
+    reads this page: it takes each link whose address starts with archive/ and files it by its text, YYYY-MM-DD.
+    The text "YYYY-Year review" gives the scorecard its own tile in front of the months."""
+    out = ""
+    for y in sorted((x for x in os.listdir(HERE) if re.fullmatch(r"20\d\d", x)), reverse=True):
+        eds = sorted((f[:-5] for f in os.listdir(os.path.join(HERE, y)) if re.fullmatch(r"20\d\d-\d\d-\d\d\.html", f)), reverse=True)
+        link = lambda f, text: f'<li><a href="archive/{y}/{f}.html">{text}</a></li>'
+        out += f'<h2>{y}</h2>\n<ul>{link("index", y + "-Year review")}</ul>\n'
+        for mm in sorted({d[5:7] for d in eds}, reverse=True):
+            out += f'<h3>{LONG[int(mm) - 1]}</h3>\n<ul>' + "".join(link(d, d) for d in eds if d[5:7] == mm) + "</ul>\n"
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net Liquidity Dashboard, archive — ZembiHF Research</title>
+<style>body{{font:15px/1.6 Inter,system-ui,sans-serif;max-width:600px;margin:40px auto;padding:0 16px;color:#12122a}}a{{color:#9a6f12}}h2{{border-bottom:1px solid #e5e5ee;margin-top:32px}}h3{{font-size:15px;color:#565b78;margin:14px 0 4px}}ul{{margin:0}}</style></head>
+<body><h1>Net Liquidity Dashboard: archive</h1>
+<p><a href="./">Latest report</a></p>
+{out}</body></html>
+"""
 
 
 def main(year):
@@ -399,6 +425,7 @@ def main(year):
         eds.append(e)
     page, s = index_page(year, eds, h, m, notes)
     open(os.path.join(out, "index.html"), "w").write(page)
+    open(os.path.join(HERE, "..", "dist", "archive.html"), "w").write(list_page())
     print(f"built {len(eds)} editions in archive/{year} | flow forecast direction {s['hits']}/{s['n']}, regime {s['regs']}/{s['n']}")
     return eds, s
 

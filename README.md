@@ -14,9 +14,9 @@ rebuild on any day moves the page forward, not only on Thursdays.
 
 - `build.py` fetches the FRED series with curl (no API key; Python's own downloader is refused here) and writes `dist/index.html` from `template.html`.
 - `template.html` is the whole page: layout, charts, regime logic and the commentary.
-- `deploy_site.py` uploads the page to S3 and, on first run, added the Research tab.
-- `dist/` is the last build that was published.
-- `archive/` holds past editions rebuilt without look-ahead, 2018 and 2019 (every second week). See `archive/README.md`. Not published on the site.
+- `deploy_site.py` uploads the page and the archive to S3. On first run it adds the Research tab and its "Latest Report | Archives" buttons (years, then months, then editions), copied from the Cycle Analyzer tab.
+- `dist/` is the last build of the page, plus `archive.html`, the list of editions that the Archives button reads.
+- `archive/` holds past editions rebuilt without look-ahead, 2018 and 2019 (every second week). See `archive/README.md`. Not on the site yet: the next `deploy_site.py` run publishes them with the Archives button.
 
 ## Weekly refresh
 

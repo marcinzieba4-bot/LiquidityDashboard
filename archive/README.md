@@ -26,6 +26,8 @@ One data gap: the H.4.1 for 24 December 2014 was filled from FRED. It affects ch
 
 - `build_archive.py` builds one year: `python3 archive/build_archive.py 2019`. It works offline from `data/`.
 - `notes_2018.py` and `notes_2019.py` are everything written by hand: dated facts, cash targets, calendar, outside views, and the read of each edition.
+- `../dist/archive.html` lists all editions by year and month. The builder rewrites it on every run, and the
+  Archives button on the site reads it, so a new year shows up there after the next deploy.
 - `template.html` is the live page's layout and charts, adapted to the archive.
 - `data/h41_first_print.csv`: weekly H.4.1 levels in $ million with release dates, June 2012 to April 2020. Everything after an edition's date is cut off before the page is built.
 - `data/market.csv`: S&P 500 (Cboe); Bitcoin, yields, fed funds, SOFR and the rate on excess reserves (FRED).

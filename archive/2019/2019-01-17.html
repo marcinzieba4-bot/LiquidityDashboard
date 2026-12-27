@@ -106,7 +106,7 @@ a{color:var(--gold)}
 <div class="eyebrow">Research · Macro liquidity · Archive edition, 17 January 2019</div>
 <h1>Net Liquidity Dashboard</h1>
 <p class="lede">Net liquidity is the Federal Reserve's balance sheet <b>less</b> the cash the Treasury parks at the Fed (TGA) <b>less</b> the cash money funds park in the Fed's overnight reverse repo (ON RRP). What is left is the money actually sitting in the banking system. The regime follows the direction of its moving average.</p>
-<p class="note arch">Written as of the evening of 17 January 2019, with market prices to the close of Wednesday 16 January. Nothing published after that evening is used. <a style="white-space:nowrap" href="2019-01-03.html">← 3 Jan 2019</a> · <a href="index.html">All editions</a> · <a style="white-space:nowrap" href="2019-01-31.html">31 Jan 2019 →</a></p>
+<p class="note arch">Written as of the evening of 17 January 2019, with market prices to the close of Wednesday 16 January. Nothing published after that evening is used. <span class="pn"><a style="white-space:nowrap" href="2019-01-03.html">← 3 Jan 2019</a> · <a href="index.html">All editions</a> · <a style="white-space:nowrap" href="2019-01-31.html">31 Jan 2019 →</a></span></p>
 
 <div class="verdict" id="verdict"></div>
 <div class="kpis" id="kpis"></div>
@@ -400,6 +400,8 @@ function drawText() {
 }
 
 /* ---------- wiring ---------- */
+/* Inside the site's Research tab (an iframe) the tab has its own way back: drop ours, open links in a new browser tab. */
+try { if (window.frameElement) { document.querySelectorAll(".pn").forEach(x => x.remove()); document.head.append(Object.assign(document.createElement("base"), {target: "_blank"})); } } catch (e) {}
 function press(id, key, attr) { const seg = $(id); const sync = () => seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset[attr] === S[key]))); seg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = +b.dataset[attr]; sync(); draw(); }); sync(); }
 function draw() { drawText(); drawMain(); drawRegimes(); drawCon(); drawPl(); drawR(); fit(); }
 function fit() { try { const fe = window.frameElement; if (fe) fe.style.height = (document.documentElement.scrollHeight + 8) + "px"; } catch (e) {} }
