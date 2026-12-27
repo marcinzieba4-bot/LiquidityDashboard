@@ -1,0 +1,42 @@
+# Archive: the dashboard as it looked at the time
+
+`2018/` holds 26 editions of the net liquidity dashboard, one for every second H.4.1 release of 2018, in the
+format of the live page. Open `2018/index.html`: it lists the editions and, in a separate part written with
+hindsight, scores how the calls turned out.
+
+## No look-ahead
+
+Each edition is written as of the evening of its H.4.1 release (normally Thursday, about 16:30 New York).
+
+- **Balance sheet data** are the first prints from the original H.4.1 releases, not today's revised series.
+- **Prices** stop at the last close up to that Wednesday.
+- **Policy facts** carry the date they were published. The builder stops with `LOOK-AHEAD` if an edition cites
+  something published later, or if its text mentions a later date that was not on a public schedule by then.
+- **Outside views** are quoted only if they were dated on or before the edition.
+
+Two things do come from later, and every page or the index says so:
+
+- the regime settings (100/150/200 days, 0.25% hurdle, 20-day window) are those of the live dashboard;
+- the outside views were searched for in 2026, so which ones were picked may carry hindsight.
+
+One data gap: the H.4.1 for 24 December 2014 was filled from FRED. It affects chart history only.
+
+## Files
+
+- `build_archive.py` builds one year: `python3 archive/build_archive.py 2018`. It works offline from `data/`.
+- `notes_2018.py` is everything written by hand: dated facts, cash targets, calendar, outside views, and the read of each edition.
+- `template.html` is the live page's layout and charts, adapted to the archive.
+- `data/h41_first_print.csv`: weekly H.4.1 levels in $ million with release dates, June 2012 to April 2019.
+- `data/market.csv`: S&P 500 (Cboe); Bitcoin, yields, fed funds, SOFR and the rate on excess reserves (FRED).
+
+## The mechanical parts
+
+- **Tilt**: above neutral when all three averages are UP, below neutral when all three are DOWN, otherwise neutral.
+- **Scheduled-flow forecast**: Treasury's published cash target for the next quarter-end, runoff at the caps, and
+  the ON RRP going back to its 13-week median.
+
+## Another year, or weekly
+
+Extend the two data files, then write `notes_<year>.py` with the same names as `notes_2018.py`. The dates in its
+`EDITIONS` decide the rhythm. For weekly editions also change the "two weeks" comparisons and labels, which are
+fixed in `build_archive.py`.
