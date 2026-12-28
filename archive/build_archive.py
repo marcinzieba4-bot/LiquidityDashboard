@@ -122,7 +122,8 @@ class Edition:
     def _flow(self):
         """Scheduled flows to the next quarter-end at least 14 days away: Treasury's published cash target,
         runoff at the published caps (or bill purchases at the published pace, a negative cap), ON RRP back to its
-        13-week median. Repo loans to dealers stay at today's size."""
+        13-week median. Repo loans to dealers stay at today's size. A year in which the Fed announced its purchases one
+        week at a time lists them by day in BUYS (known, day, $bn): only what was already announced is counted."""
         a = date.fromisoformat(self.asof)
         q = min(t for k, t, _ in self.notes.CASH_TARGETS
                 if k <= self.pub and (date.fromisoformat(t) - date.fromisoformat(self.pub)).days >= 14)
@@ -136,6 +137,7 @@ class Edition:
             n = ((d.replace(day=28) + timedelta(days=4)).replace(day=1) - d.replace(day=1)).days
             run += cap / n
             d += timedelta(days=1)
+        run -= sum(x for k, on, x in getattr(self.notes, "BUYS", []) if k <= self.pub and self.asof < on <= wed.isoformat())
         run /= 1000
         r = self.h.iloc[-1]
         rrp = float(self.h.rrp.iloc[-13:].median())
@@ -180,16 +182,25 @@ class Edition:
         so = ((m.sofr - m.ioer) * 100).dropna()
         v["si"] = bp(so.iloc[-10:].mean()) if len(so) else "n/a"
         v["ff_hi"], v["ioer"], v["effr"] = f"{last('ff_upper').iloc[-1]:.2f}%", f"{last('ioer').iloc[-1]:.2f}%", f"{last('effr').iloc[-1]:.2f}%"
+        lend = os.path.join(HERE, "data", "h41_lending.csv")             # loans, swap lines, credit facilities (from Dec 2019)
+        lend = pd.read_csv(lend, index_col="week") / 1e6
+        if self.asof in lend.index:
+            v.update({k: bn(x, False) for k, x in lend.loc[self.asof].items()})
+            two = lend.shift(2).loc[self.asof]
+            v["swaps_2w_abs"] = "n/a" if pd.isna(two.swaps) else bn(lend.swaps[self.asof] - two.swaps, False)
+        v["nl_from_peak"] = bn(h.nl.iloc[-1] - h.nl.iloc[-53:].max(), False)
         n = self.reg
         v["agree"] = len({x["up"] for x in n.values()}) == 1
         for k, x in n.items():
             v[f"s{k}"], v[f"s{k}_since"], v[f"s{k}_chg"] = "UP" if x["up"] else "DOWN", day(x["since"]), pct(x["chg"] / 100, 2)
+        v["s100_chg_abs"] = v["s100_chg"].lstrip("−+")
         f = self.flow
         v["q_end"] = "end-" + LONG[int(f["q"][5:7]) - 1]
         v["target"], v["f_tga"], v["f_run"] = bn(f["target"], False), bn(f["dtga"], False), bn(f["run"], False)
+        v["f_weeks"] = f["weeks"]
         v["f_nl"], v["f_dnl"], v["f_dnl_abs"] = tn(f["nl"]), bn(f["dnl"]), bn(f["dnl"], False)
         d, a = date.fromisoformat(self.asof), self.asof
-        v["asof"], v["pub"], v["mkt"] = day(a, False), day(self.pub), day(self.m.y10.last_valid_index(), False)
+        v["asof"], v["pub"], v["mkt"] = day(a, False), day(self.pub), day(self.m.y10.last_valid_index(), self.m.y10.last_valid_index()[:4] != self.pub[:4])
         c = self.latest(self.notes.PCE)
         v.update(pce=c[0] + "%", core=c[1] + "%", pce_m=c[2], urate=self.latest(self.notes.UNEMPLOYMENT) + "%")
         return v
@@ -221,7 +232,8 @@ class Edition:
         thin = ", inside the hurdle" if now == then and abs(chg) < BAND else ", so already fading again" if now != then and (chg > 0) != then else ""
         out = (f"the 100-day regime would {'stay' if now == then else 'turn'} <b>{'UP' if then else 'DOWN'}</b>{'' if now == then or not thin else ' on the way'}"
                f" (average {pct(chg / 100, 2)} over its last {K} days{thin})")
-        fed = (f"Runoff at the caps takes up to {v['f_run']} more." if f["run"] >= .0005 else "The runoff is over, so Fed assets are taken as flat." if f["run"] > -.0005 else
+        own = self.latest(getattr(self.notes, "FED_FLOW", []))
+        fed = (self.cite(own) if own else f"Runoff at the caps takes up to {v['f_run']} more." if f["run"] >= .0005 else "The runoff is over, so Fed assets are taken as flat." if f["run"] > -.0005 else
                f"Bill purchases at the announced pace add about {v['f_run']}; repo loans are taken as staying at {v['repo']}.")
         return (f"<b>The next {f['weeks']} weeks have a known shape.</b> Treasury aims for {v['target']} of cash at {v['q_end']} against {v['tga']} now, which {verb} {v['f_tga']}. "
                 f"{fed}{rrp} On those flows alone net liquidity would be about <b>{v['f_nl']}</b> by {v['q_end']} ({v['f_dnl']}), and {out}. " + self.cite(extra))
@@ -292,7 +304,7 @@ class Edition:
         nav = " · ".join(x for x in (f'<a style="white-space:nowrap" href="{prev}.html">← {day(prev)}</a>' if prev else "", '<a href="index.html">All editions</a>',
                                      f'<a style="white-space:nowrap" href="{nxt}.html">{day(nxt)} →</a>' if nxt else "") if x)
         close = self.m.spx.last_valid_index()
-        slots = {"DATE_LONG": day(self.pub, names=LONG), "ASOF_LONG": date.fromisoformat(close).strftime("%A ") + day(close, False, LONG), "NAV": nav,
+        slots = {"DATE_LONG": day(self.pub, names=LONG), "ASOF_LONG": date.fromisoformat(close).strftime("%A ") + day(close, close[:4] != self.pub[:4], LONG), "NAV": nav,
                  "POLICY_ASOF": self.block("policy_asof"), "CARDS": self.cards(), "PLUMB_NOTE": self.block("plumbing"), "CAL": self.calendar(),
                  "STANCE_H": self.block("stance_h"), "STANCE": "".join(f"<p>{self.block(b)}</p>" for b in ("stance1", "stance2", "stance3")),
                  "RATE_NOTE": self.block("rate_note"), "CON_NOTE": self.block("con_note"), "CHAN": "".join(f"\n    <li>{self.block('ch%d' % i)}</li>" for i in range(1, 7)) + "\n  ",
