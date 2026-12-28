@@ -1,6 +1,6 @@
 # Archive: the dashboard as it looked at the time
 
-`2018/`, `2019/`, `2021/`, `2022/` (26 editions each) and `2020/` (27) hold the net liquidity dashboard for every second H.4.1
+`2018/`, `2019/`, `2021/`, `2022/`, `2023/` (26 editions each) and `2020/` (27) hold the net liquidity dashboard for every second H.4.1
 release of the year, in the format of the live page. Open `<year>/index.html`: it lists the editions and, in a separate part
 written with hindsight, scores how the calls turned out.
 
@@ -25,12 +25,12 @@ One data gap: the H.4.1 for 24 December 2014 was filled from FRED. It affects ch
 ## Files
 
 - `build_archive.py` builds one year: `python3 archive/build_archive.py 2019`. It works offline from `data/`.
-- `notes_2018.py`, `notes_2019.py`, `notes_2020.py`, `notes_2021.py` and `notes_2022.py` are everything written by hand: dated facts, cash targets, calendar, outside views, and the read of each edition.
+- `notes_2018.py`, `notes_2019.py`, `notes_2020.py`, `notes_2021.py`, `notes_2022.py` and `notes_2023.py` are everything written by hand: dated facts, cash targets, calendar, outside views, and the read of each edition.
 - `../dist/archive.html` lists all editions by year and month. The builder rewrites it on every run, and the
   Archives button on the site reads it, so a new year shows up there after the next deploy.
 - `template.html` is the live page's layout and charts, adapted to the archive.
-- `data/h41_first_print.csv`: weekly H.4.1 levels in $ million with release dates, June 2012 to April 2023. Everything after an edition's date is cut off before the page is built.
-- `data/h41_lending.csv`: loans, dollar swaps and lending facilities from the same releases, December 2019 to April 2023. Used in the texts of 2020 to 2022.
+- `data/h41_first_print.csv`: weekly H.4.1 levels in $ million with release dates, June 2012 to April 2024. Everything after an edition's date is cut off before the page is built.
+- `data/h41_lending.csv`: loans, dollar swaps and lending facilities from the same releases, December 2019 to April 2024. From January 2023 also the discount window, the Bank Term Funding Program and the loans to banks taken over by the FDIC (`window`, `btfp`, `fdic`). Used in the texts of 2020 to 2023.
 - `data/market.csv`: S&P 500 (Cboe); Bitcoin, yields, fed funds, SOFR and the rate on excess reserves (FRED).
 
 ## The mechanical parts
@@ -48,6 +48,9 @@ One data gap: the H.4.1 for 24 December 2014 was filled from FRED. It affects ch
 - **2022**: purchases until March, then no change until the Fed published the runoff on 4 May ($47.5bn a month from June, $95bn from
   September). The forecast takes the caps in full, although mortgage bonds never reached theirs, so it overstates the runoff a little.
   The cash targets for the end of December and March assumed a higher debt limit; the forecast uses them as published.
+- **2023**: runoff at the full caps ($95bn a month) all year, although mortgage bonds never reached theirs. The Fed's loans to banks are taken
+  as unchanged. The cash targets for the end of March and June assumed a higher debt limit; the forecast uses them as published until
+  Treasury set a new one for June after the deal. The ON RRP fell all summer and autumn, so its 13-week median makes the forecasts from June on too low.
 
 ## Another year, or weekly
 

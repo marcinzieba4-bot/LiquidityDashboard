@@ -185,7 +185,7 @@ class Edition:
         lend = os.path.join(HERE, "data", "h41_lending.csv")             # loans, swap lines, credit facilities (from Dec 2019)
         lend = pd.read_csv(lend, index_col="week") / 1e6
         if self.asof in lend.index:
-            v.update({k: bn(x, False) for k, x in lend.loc[self.asof].items()})
+            v.update({k: bn(x, False) for k, x in lend.loc[self.asof].dropna().items()})
             two = lend.shift(2).loc[self.asof]
             v["swaps_2w_abs"] = "n/a" if pd.isna(two.swaps) else bn(lend.swaps[self.asof] - two.swaps, False)
         v["nl_from_peak"] = bn(h.nl.iloc[-1] - h.nl.iloc[-53:].max(), False)
