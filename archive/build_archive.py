@@ -299,7 +299,7 @@ class Edition:
         d = self.data()
         r = self.h.rrp.iloc[-1]
         d["n"] = {"lead": self.moves + self.cite(e["lead"]),
-                  "rrpTag": "nearly empty" if r < .01 else "small" if r < .06 else "period-end balances",
+                  "rrpTag": "nearly empty" if r < .01 else "small" if r < .06 else getattr(self.notes, "RRP_TAG", "period-end balances"),
                   "use": [self.use_now(e["now"]), self.use_shape(e.get("shape", "")), self.block("mind"), self.block("change"), self.block("separate")]}
         nav = " · ".join(x for x in (f'<a style="white-space:nowrap" href="{prev}.html">← {day(prev)}</a>' if prev else "", '<a href="index.html">All editions</a>',
                                      f'<a style="white-space:nowrap" href="{nxt}.html">{day(nxt)} →</a>' if nxt else "") if x)
