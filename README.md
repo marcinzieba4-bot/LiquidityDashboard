@@ -80,3 +80,6 @@ a switch for all three.
 - 2026-12-28 11:12 UTC: archive extended by 2020 (27 editions and the year review); `archive.html` lists it, and the
   Archives button shows the year. No change to the Research chunk or the dashboard page. The only live files overwritten
   were `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261228T111205Z-`.
+- 2026-12-28 11:56 UTC: archive extended by 2021 (26 editions and the year review); `archive.html` lists it, and the
+  Archives button shows the year. No change to the Research chunk or the dashboard page. The only live files overwritten
+  were `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261228T115630Z-`.
