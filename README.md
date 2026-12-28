@@ -77,3 +77,6 @@ a switch for all three.
   "Latest Report | Archives" buttons in the tab. Research chunk `page-d3dd9716db72b16c.js` → `page-9f2aea59816f9dbd.js`;
   `research/index.html` and `research/index.txt` repointed. Backups under `veerock-site/backups/20261227T161158Z-`. To undo
   the buttons, copy those two backups back and invalidate `/research/*`. The dashboard page itself is unchanged.
+- 2026-12-28 11:12 UTC: archive extended by 2020 (27 editions and the year review); `archive.html` lists it, and the
+  Archives button shows the year. No change to the Research chunk or the dashboard page. The only live files overwritten
+  were `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261228T111205Z-`.
