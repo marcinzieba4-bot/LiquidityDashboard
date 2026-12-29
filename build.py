@@ -8,7 +8,8 @@ All three are H.4.1 Wednesday levels. They are forward-filled onto business days
 that the moving averages (100/150/200) are counted in trading days. The regime logic
 itself lives in template.html (JavaScript), so the page can switch smoother.
 
-No API key is needed: the series come from FRED's public CSV endpoint.
+No API key is needed: the series come from FRED's public CSV endpoint, Bitcoin since
+9 September 2024 from Coinbase's public daily candles (see bitcoin()).
 """
 import io
 import json
@@ -17,7 +18,7 @@ import subprocess
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
@@ -31,7 +32,7 @@ WEEKLY = {                    # H.4.1 Wednesday levels, $ million
     "treasuries": "TREAST", "mbs": "WSHOMCB", "bills": "WSHOBL", "reserves": "WRBWFRBL",
     "currency": "WCURCIR",
 }
-DAILY = {"spx": "SP500", "btc": "CBBTCUSD", "ff_upper": "DFEDTARU", "y10": "DGS10",
+DAILY = {"spx": "SP500", "ff_upper": "DFEDTARU", "y10": "DGS10",
          "y2": "DGS2", "sofr": "SOFR", "iorb": "IORB"}
 
 
@@ -60,6 +61,45 @@ def fred(series):
     d = pd.read_csv(io.StringIO(raw), na_values=".")
     d.columns = ["d", "v"]
     return pd.Series(d.v.astype(float).values, index=pd.to_datetime(d.d)).dropna()
+
+
+BTC_FROM = "2024-09-09"
+CANDLES = "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start={}&end={}"
+
+
+def bitcoin():
+    """Bitcoin's price at the end of each day (UTC). FRED's CBBTCUSD gave each day the close of the NEXT day from
+    9 September 2024 to 3 November 2025 and again from 4 December 2026, so from BTC_FROM on the closes come from
+    Coinbase, which is also FRED's source. Before that date the two agree (typical difference 0.05% or less).
+    The archive uses the same cut."""
+    cache = os.path.join(HERE, ".cache", "coinbase_btc.json")
+    if "--cached" in sys.argv and os.path.exists(cache):
+        close = json.load(open(cache))
+    else:
+        close, a = {}, datetime.fromisoformat(BTC_FROM).date()
+        last = datetime.now(timezone.utc).date() - timedelta(days=1)       # today's candle is not finished
+        while a <= last:
+            b = min(a + timedelta(days=289), last)                         # at most 300 candles a call
+            rows = None
+            for attempt in range(5):
+                try:
+                    rows = json.loads(subprocess.run(["curl", "-sS", "--fail", "-m", "60", CANDLES.format(a, b)],
+                                                     capture_output=True, text=True, check=True).stdout)
+                    break
+                except Exception:
+                    time.sleep(3 * (attempt + 1))
+            assert rows, "Coinbase download failed"
+            for t, _low, _high, _open, c, _volume in rows:
+                close[datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d")] = c
+            a = b + timedelta(days=1)
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        json.dump(close, open(cache, "w"))
+    cb = pd.Series(close, dtype=float)
+    cb.index = pd.to_datetime(cb.index)
+    cb = cb.sort_index()
+    assert len(cb) == (cb.index[-1] - cb.index[0]).days + 1, "Coinbase: a day is missing"
+    old = fred("CBBTCUSD")
+    return pd.concat([old[old.index < BTC_FROM], cb])
 
 
 DTS = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance"
@@ -92,7 +132,7 @@ def main():
 
     n_dates, n_tga, n_rrp = nowcast(w.index[-1], float(w.rrp.iloc[-1]))
     days = pd.bdate_range(w.index[0], n_dates[-1] if n_dates else w.index[-1])
-    dly = pd.DataFrame({k: fred(v) for k, v in DAILY.items()})
+    dly = pd.DataFrame({**{k: fred(v) for k, v in DAILY.items()}, "btc": bitcoin()})
     dly = dly.reindex(dly.index.union(days)).ffill().reindex(days)
 
     def arr(s, nd):

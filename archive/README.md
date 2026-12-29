@@ -32,8 +32,8 @@ One data gap: the H.4.1 for 24 December 2014 was filled from FRED. It affects ch
 - `data/h41_first_print.csv`: weekly H.4.1 levels in $ million with release dates, June 2012 to April 2026. Everything after an edition's date is cut off before the page is built.
 - `data/h41_lending.csv`: loans, dollar swaps and lending facilities from the same releases, December 2019 to April 2026. From January 2023 also the discount window, the Bank Term Funding Program and the loans to banks taken over by the FDIC (`window`, `btfp`, `fdic`). Used in the texts of 2020 to 2025.
 - `data/market.csv`: S&P 500 (Cboe); yields, fed funds, SOFR and the rate on excess reserves (FRED); Bitcoin from FRED (`CBBTCUSD`) to
-  8 September 2024 and from Coinbase's daily candles (UTC close) after that. From 9 September 2024 to 3 November 2025 the FRED series
-  gives each day the close of the next day, which is a look-ahead of one day. Before that the two agree but for a few single days. The
+  8 September 2024 and from Coinbase's daily candles (UTC close) after that. From 9 September 2024 to 3 November 2025 (and again from 4 December 2026)
+  the FRED series gives each day the close of the next day, which is a look-ahead of one day. Before that the two agree but for a few single days. The
   2024 pages from 19 September on and the 2024 review were rebuilt with the corrected prices when 2025 was added.
 
 ## The mechanical parts
