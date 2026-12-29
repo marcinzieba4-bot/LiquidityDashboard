@@ -100,3 +100,6 @@ a switch for all three.
   Archives button shows the year. Eight editions of 2024 (from 19 September on) and the 2024 review replaced, because their Bitcoin
   prices were one day ahead (see `archive/README.md`). No change to the Research chunk or the dashboard page. The only live files
   overwritten were these nine, `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261229T110655Z-`.
+- 2026-12-29 11:15 UTC: dashboard page only. Bitcoin from Coinbase since 9 September 2024 (FRED's dates were a day ahead), data
+  to the H.4.1 of 23 December and Treasury cash to 24 December. Bitcoin's yearly return under SMA 100 is now +169% in UP and −12% in
+  DOWN regimes (before: +171% and −15%). Backup under `veerock-site/backups/20261229T111509Z-`.
