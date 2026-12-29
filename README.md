@@ -14,8 +14,9 @@ rebuild on any day moves the page forward, not only on Thursdays.
 
 - `build.py` fetches the FRED series with curl (no API key; Python's own downloader is refused here) and writes `dist/index.html` from `template.html`.
 - `template.html` is the whole page: layout, charts, regime logic and the commentary.
-- `deploy_site.py` uploads the page to S3 and, on first run, added the Research tab.
-- `dist/` is the last build that was published.
+- `deploy_site.py` uploads the page and the archive to S3. On first run it adds the Research tab and its "Latest Report | Archives" buttons (years, then months, then editions), copied from the Cycle Analyzer tab.
+- `dist/` is the last build of the page, plus `archive.html`, the list of editions that the Archives button reads.
+- `archive/` holds past editions rebuilt without look-ahead, 2018 to 2024 (every second week). See `archive/README.md`. On the site under Research → Liquidity Dashboard → Archives.
 
 ## Weekly refresh
 
@@ -72,3 +73,22 @@ a switch for all three.
 - 2026-12-16 (second publish): Treasury cash switched from the weekly average (WTREGEN) to the
   Wednesday level (WDTGAL) to match the other series, reserves likewise (WRBWFRBL); added the daily
   estimate after the last H.4.1 (to 14 Dec at this build).
+- 2026-12-27 16:12 UTC: archive published (52 editions of 2018 and 2019, two year reviews, `archive.html`) with the
+  "Latest Report | Archives" buttons in the tab. Research chunk `page-d3dd9716db72b16c.js` → `page-9f2aea59816f9dbd.js`;
+  `research/index.html` and `research/index.txt` repointed. Backups under `veerock-site/backups/20261227T161158Z-`. To undo
+  the buttons, copy those two backups back and invalidate `/research/*`. The dashboard page itself is unchanged.
+- 2026-12-28 11:12 UTC: archive extended by 2020 (27 editions and the year review); `archive.html` lists it, and the
+  Archives button shows the year. No change to the Research chunk or the dashboard page. The only live files overwritten
+  were `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261228T111205Z-`.
+- 2026-12-28 11:56 UTC: archive extended by 2021 (26 editions and the year review); `archive.html` lists it, and the
+  Archives button shows the year. No change to the Research chunk or the dashboard page. The only live files overwritten
+  were `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261228T115630Z-`.
+- 2026-12-28 13:40 UTC: archive extended by 2022 (26 editions and the year review); `archive.html` lists it, and the
+  Archives button shows the year. No change to the Research chunk or the dashboard page. The only live files overwritten
+  were `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261228T134014Z-`.
+- 2026-12-28 14:40 UTC: archive extended by 2023 (26 editions and the year review); `archive.html` lists it, and the
+  Archives button shows the year. No change to the Research chunk or the dashboard page. The only live files overwritten
+  were `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261228T144024Z-`.
+- 2026-12-28 15:18 UTC: archive extended by 2024 (26 editions and the year review); `archive.html` lists it, and the
+  Archives button shows the year. No change to the Research chunk or the dashboard page. The only live files overwritten
+  were `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261228T151828Z-`.
