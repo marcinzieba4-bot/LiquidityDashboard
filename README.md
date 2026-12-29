@@ -16,7 +16,7 @@ rebuild on any day moves the page forward, not only on Thursdays.
 - `template.html` is the whole page: layout, charts, regime logic and the commentary.
 - `deploy_site.py` uploads the page and the archive to S3. On first run it adds the Research tab and its "Latest Report | Archives" buttons (years, then months, then editions), copied from the Cycle Analyzer tab.
 - `dist/` is the last build of the page, plus `archive.html`, the list of editions that the Archives button reads.
-- `archive/` holds past editions rebuilt without look-ahead, 2018 to 2024 (every second week). See `archive/README.md`. On the site under Research → Liquidity Dashboard → Archives.
+- `archive/` holds past editions rebuilt without look-ahead, 2018 to 2025 (every second week). See `archive/README.md`. On the site under Research → Liquidity Dashboard → Archives.
 
 ## Weekly refresh
 

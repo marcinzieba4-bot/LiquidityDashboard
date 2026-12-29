@@ -311,6 +311,9 @@ class Edition:
                  "VIEWS_SUB": self.block("views_sub"), "VIEWS": self.views()}
         slots["SOURCES"] = "; ".join(f'<a href="{html.escape(u)}">{l}</a> ({day(k)})' for k, l, u in sorted(self.used.values()))
         t = open(os.path.join(HERE, "template.html")).read()
+        if self.asof >= "2024-09-09":    # from here on FRED's Bitcoin series was a day ahead, so market.csv has Coinbase closes
+            assert t.count("Bitcoin, yields,") == 1
+            t = t.replace("Bitcoin, yields,", "Bitcoin from FRED, since 9 September 2024 from Coinbase; yields,")
         for k, x in slots.items():
             assert "{{" + k + "}}" in t, k
             t = t.replace("{{" + k + "}}", x)
