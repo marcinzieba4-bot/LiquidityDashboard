@@ -6,6 +6,9 @@ Net Liquidity dashboard, live at **zembihf.xyz → Research → Liquidity Dashbo
 Net liquidity = Fed total assets (WALCL) − Treasury General Account (WDTGAL, Wednesday level) − overnight reverse
 repos with others (WLRRAL − WLRRAFOIAL). H.4.1 Wednesday levels from FRED, shown from 2017.
 
+Bitcoin comes from FRED (CBBTCUSD) to 8 September 2024 and from Coinbase's daily candles (UTC close) after that. FRED's
+series gave each day the close of the next day from 9 September 2024 to 3 November 2025, and again from 4 December 2026.
+
 Between H.4.1 releases the page adds a daily estimate: Fed assets held at the last Wednesday level,
 Treasury cash from the Daily Treasury Statement (fiscaldata.treasury.gov), ON RRP from FRED. So a
 rebuild on any day moves the page forward, not only on Thursdays.
@@ -16,7 +19,7 @@ rebuild on any day moves the page forward, not only on Thursdays.
 - `template.html` is the whole page: layout, charts, regime logic and the commentary.
 - `deploy_site.py` uploads the page and the archive to S3. On first run it adds the Research tab and its "Latest Report | Archives" buttons (years, then months, then editions), copied from the Cycle Analyzer tab.
 - `dist/` is the last build of the page, plus `archive.html`, the list of editions that the Archives button reads.
-- `archive/` holds past editions rebuilt without look-ahead, 2018 to 2024 (every second week). See `archive/README.md`. On the site under Research → Liquidity Dashboard → Archives.
+- `archive/` holds past editions rebuilt without look-ahead, 2018 to 2026 (every second week). See `archive/README.md`. On the site under Research → Liquidity Dashboard → Archives.
 
 ## Weekly refresh
 
@@ -43,11 +46,12 @@ in `template.html` as of 16 December 2026 (after the 9 December hike and the 14 
 bill purchases). Update it after each FOMC
 meeting and each quarterly refunding. The "What others are saying" section (outside forecasts,
 speculation and rumours, each tagged by how solid it is) is also hand-written: collected 9 December 2026, checked against events on 16 December.
+On 29 December 2026 only the sentences on Treasury cash were brought up to date.
 
 ## Regime rule
 
 A regime is the direction of the moving average of net liquidity. The raw slope flips sign every few
-weeks at any length (62 / 48 / 51 flips since 2017 for SMA 100 / 150 / 200), because the data is
+weeks at any length (61 / 49 / 53 flips since 2017 for SMA 100 / 150 / 200), because the data is
 weekly. So a turn is confirmed only when the average has moved more than 0.25% over 20 trading days
 against the old direction. With that hurdle:
 
@@ -92,3 +96,10 @@ a switch for all three.
 - 2026-12-28 15:18 UTC: archive extended by 2024 (26 editions and the year review); `archive.html` lists it, and the
   Archives button shows the year. No change to the Research chunk or the dashboard page. The only live files overwritten
   were `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261228T151828Z-`.
+- 2026-12-29 11:06 UTC: archive extended by 2025 (26 editions and the year review); `archive.html` lists it, and the
+  Archives button shows the year. Eight editions of 2024 (from 19 September on) and the 2024 review replaced, because their Bitcoin
+  prices were one day ahead (see `archive/README.md`). No change to the Research chunk or the dashboard page. The only live files
+  overwritten were these nine, `archive.html` and the identical dashboard page; backups under `veerock-site/backups/20261229T110655Z-`.
+- 2026-12-29 11:15 UTC: dashboard page only. Bitcoin from Coinbase since 9 September 2024 (FRED's dates were a day ahead), data
+  to the H.4.1 of 23 December and Treasury cash to 24 December. Bitcoin's yearly return under SMA 100 is now +169% in UP and −12% in
+  DOWN regimes (before: +171% and −15%). Backup under `veerock-site/backups/20261229T111509Z-`.

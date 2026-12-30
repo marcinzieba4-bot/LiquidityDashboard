@@ -46,6 +46,8 @@ def bn(v, sign=True):                  # $tn in, $bn out
 
 
 def pct(v, n=0):
+    if n == 2 and round(abs(v) * 100, n) == 0:
+        return "0.00%"
     return ("+" if v >= 0 else "−") + f"{abs(v) * 100:.{n}f}%"
 
 
@@ -311,6 +313,9 @@ class Edition:
                  "VIEWS_SUB": self.block("views_sub"), "VIEWS": self.views()}
         slots["SOURCES"] = "; ".join(f'<a href="{html.escape(u)}">{l}</a> ({day(k)})' for k, l, u in sorted(self.used.values()))
         t = open(os.path.join(HERE, "template.html")).read()
+        if self.asof >= "2024-09-09":    # from here on FRED's Bitcoin series was a day ahead, so market.csv has Coinbase closes
+            assert t.count("Bitcoin, yields,") == 1
+            t = t.replace("Bitcoin, yields,", "Bitcoin from FRED, since 9 September 2024 from Coinbase; yields,")
         for k, x in slots.items():
             assert "{{" + k + "}}" in t, k
             t = t.replace("{{" + k + "}}", x)
@@ -334,8 +339,16 @@ class Edition:
 
 
 # ---------- index with the scorecard ----------
-def first_close_after(s, d, k=0):
-    return s[s.index > d].iloc[k]
+def first_close_after(s, d):
+    """None as long as that close lies ahead of the data: the year is still running."""
+    x = s[s.index > d]
+    return x.iloc[0] if len(x) else None
+
+
+def gain(s, a, b):
+    """Return from the first close after a to the first close after b, None while b is still open."""
+    x, y = first_close_after(s, a), first_close_after(s, b)
+    return y / x - 1 if x and y else None
 
 
 def index_page(year, eds, h, m, notes):
@@ -351,26 +364,30 @@ def index_page(year, eds, h, m, notes):
                  + "".join(f"<td>{pill(e.reg[k]['up'])}</td>" for k in SMAS) + f'<td>{e.tilt}</td><td class="txt">{e.cite(n["headline"])}</td></tr>')
         nxt = eds[i + 1].pub if i + 1 < len(eds) else (date.fromisoformat(e.pub) + timedelta(days=14)).isoformat()
         q = (date.fromisoformat(e.pub) + timedelta(days=91)).isoformat()
-        o = {"e": e, "s2": first_close_after(spx, nxt) / first_close_after(spx, e.pub) - 1, "b2": first_close_after(btc, nxt) / first_close_after(btc, e.pub) - 1,
-             "s13": first_close_after(spx, q) / first_close_after(spx, e.pub) - 1, "b13": first_close_after(btc, q) / first_close_after(btc, e.pub) - 1,
-             "act": h.nl[e.flow["wed"]] - e.h.nl.iloc[-1]}
-        full = regime(h.nl.reindex(grid(h.index[0], e.flow["wed"])).ffill(), 100)["up"]
-        o["dir"], o["reg"] = (o["act"] > 0) == (e.flow["dnl"] > 0), full == e.flow["reg"]["up"]
+        o = {"e": e, "s2": gain(spx, e.pub, nxt), "b2": gain(btc, e.pub, nxt), "s13": gain(spx, e.pub, q), "b13": gain(btc, e.pub, q),
+             "act": None, "dir": None, "reg": None}                     # None: not known yet
+        if e.flow["wed"] in h.index:
+            o["act"] = h.nl[e.flow["wed"]] - e.h.nl.iloc[-1]
+            full = regime(h.nl.reindex(grid(h.index[0], e.flow["wed"])).ffill(), 100)["up"]
+            o["dir"], o["reg"] = (o["act"] > 0) == (e.flow["dnl"] > 0), full == e.flow["reg"]["up"]
         out.append(o)
-        ret = lambda x: f'<td class="{cls(x)}">{pct(x, 1)}</td>'
-        score += (f'<tr><td>{day(e.pub)}</td><td>{e.tilt}</td>{ret(o["s2"])}{ret(o["s13"])}{ret(o["b2"])}{ret(o["b13"])}<td>{day(e.flow["q"])}</td><td>{bn(e.flow["dnl"])}</td><td>{bn(o["act"])}</td>'
-                  f'<td>{"yes" if o["dir"] else "no"}</td><td>{"yes" if o["reg"] else "no"}</td></tr>')
+        ret = lambda x: "<td>open</td>" if x is None else f'<td class="{cls(x)}">{pct(x, 1)}</td>'
+        yes = lambda x: "open" if x is None else "yes" if x else "no"
+        score += (f'<tr><td>{day(e.pub)}</td><td>{e.tilt}</td>{ret(o["s2"])}{ret(o["s13"])}{ret(o["b2"])}{ret(o["b13"])}<td>{day(e.flow["q"])}</td><td>{bn(e.flow["dnl"])}</td><td>{"open" if o["act"] is None else bn(o["act"])}</td>'
+                  f'<td>{yes(o["dir"])}</td><td>{yes(o["reg"])}</td></tr>')
     stats = {}
     for t in ("above neutral", "neutral", "below neutral"):
         g = [o for o in out if o["e"].tilt == t]
-        stats[t] = (len(g),) + tuple(np.prod([1 + o[k] for o in g]) - 1 if g else 0.0 for k in ("s2", "b2")) + tuple(float(np.mean([o[k] for o in g])) if g else 0.0 for k in ("s13", "b13"))
-    trend = [(o["e"].h.nl.iloc[-1] - o["e"].h.nl.iloc[-14]) / 13 * o["e"].flow["weeks"] for o in out]    # benchmark: last 13 weeks repeat
-    med = lambda guess: float(np.median([abs(o["act"] - g) for o, g in zip(out, guess)]))
+        got = lambda k: [o[k] for o in g if o[k] is not None]
+        stats[t] = (len(g),) + tuple(np.prod([1 + x for x in got(k)]) - 1 if got(k) else 0.0 for k in ("s2", "b2")) + tuple(float(np.mean(got(k))) if got(k) else 0.0 for k in ("s13", "b13"))
+    done = [o for o in out if o["act"] is not None]                     # quarters that have ended
+    trend = [(o["e"].h.nl.iloc[-1] - o["e"].h.nl.iloc[-14]) / 13 * o["e"].flow["weeks"] for o in done]   # benchmark: last 13 weeks repeat
+    med = lambda guess: float(np.median([abs(o["act"] - g) for o, g in zip(done, guess)]))
     st = "".join(f'<tr><td>{t}</td><td>{v[0]}</td>' + "".join(f'<td class="{cls(x)}">{pct(x, 1)}</td>' for x in v[1:]) + "</tr>" for t, v in stats.items() if v[0])
-    down = sum(o["act"] < 0 for o in out)
-    easy = ", so this is an easy test" if max(down, len(out) - down) >= .8 * len(out) else ""
-    summary = dict(stats=stats, hits=sum(o["dir"] for o in out), regs=sum(o["reg"] for o in out), n=len(out), down=down,
-                   med=med([o["e"].flow["dnl"] for o in out]), med_trend=med(trend), med_none=med([0] * len(out)), last=out[-1])
+    down = sum(o["act"] < 0 for o in done)
+    easy = ", so this is an easy test" if max(down, len(done) - down) >= .8 * len(done) else ""
+    summary = dict(stats=stats, hits=sum(o["dir"] for o in done), regs=sum(o["reg"] for o in done), n=len(done), down=down,
+                   med=med([o["e"].flow["dnl"] for o in done]), med_trend=med(trend), med_none=med([0] * len(done)), last=out[-1])
     body = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net Liquidity archive, {year} — ZembiHF Research</title>
